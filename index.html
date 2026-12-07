@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Invierno en North Van · 29 dic – 10 ene</title>
-<meta name="description" content="Actividades por día, horarios, traslados desde Deep Cove y presupuesto.">
+<meta name="description" content="Actividades, itinerario y presupuesto por familia.">
 <meta property="og:title" content="Invierno en North Van · 29 dic 2026 – 10 ene 2027">
-<meta property="og:description" content="Actividades por día, horarios, traslados desde Deep Cove y presupuesto.">
+<meta property="og:description" content="Elige actividades y fechas; el itinerario y el presupuesto por familia se arman solos.">
 <meta name="theme-color" content="#0f2a3d">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
 <style>
@@ -15,12 +15,14 @@
   --ink:#13212b; --muted:#5b6b77; --line:#dfe6ea; --bg:#f4f7f9; --card:#fff;
   --navy:#0f2a3d; --teal:#0e7c86; --teal-soft:#e3f3f4; --amber:#b25e00; --amber-soft:#fff3e0;
   --green:#1d7a3e; --green-soft:#e6f4ea; --red:#b3261e; --red-soft:#fdecea;
+  --m:#1f5fbf; --m-soft:#e8f0fc; --c:#8a3ea8; --c-soft:#f4eaf8;
   --radius:14px; --shadow:0 1px 2px rgba(16,33,43,.06),0 2px 8px rgba(16,33,43,.05);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:84px}
 a{color:var(--teal)}
+button{font-family:inherit}
 header.hero{background:linear-gradient(160deg,#0f2a3d 0%,#164560 60%,#0e7c86 100%);color:#fff;padding:20px 16px 18px}
 .hero h1{margin:0 0 4px;font-size:22px;line-height:1.2;letter-spacing:-.01em}
 .hero p{margin:0;opacity:.88;font-size:14px}
@@ -31,37 +33,19 @@ nav.tabs{position:sticky;top:0;z-index:20;background:var(--navy);display:flex}
 nav.tabs button{flex:1;appearance:none;border:0;background:none;color:#b9cbd6;font:600 15px/1 inherit;padding:13px 8px;border-bottom:3px solid transparent;cursor:pointer}
 nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:#5fd0d9}
 nav.tabs .badge{display:inline-block;min-width:20px;padding:2px 6px;margin-left:6px;border-radius:999px;background:#5fd0d9;color:var(--navy);font-size:12px}
-#daybar{position:sticky;top:44px;z-index:19;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
-#daybar::-webkit-scrollbar{display:none}
-#daybar button{flex:0 0 auto;appearance:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 9px;font:inherit;font-size:12.5px;line-height:1.15;text-align:center;cursor:pointer;color:var(--ink)}
-#daybar button b{display:block;font-size:15px}
-#daybar button.v{border-color:#f0c58a;background:var(--amber-soft)}
-#daybar button .n{display:block;font-size:11px;color:var(--teal);font-weight:700;min-height:13px}
 .filters{display:flex;gap:6px;flex-wrap:wrap;padding:12px 12px 0}
-.chip{appearance:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip{appearance:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .legend{padding:10px 14px 0;font-size:12.5px;color:var(--muted)}
-section.day{padding:16px 12px 4px;scroll-margin-top:110px}
-.dayhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
-.dayhead h2{margin:0;font-size:19px;letter-spacing:-.01em}
-.dayhead .sub{font-size:13px;color:var(--muted)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:0 0 auto;background:#fff}
-.seg button{appearance:none;border:0;background:#fff;font:inherit;font-size:12.5px;padding:6px 9px;cursor:pointer;color:var(--muted)}
-.seg button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:600}
-.daynote{background:var(--amber-soft);border:1px solid #f0c58a;color:#6d3a00;border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0 10px}
-h3.grp{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 2px 6px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin:8px 0;display:flex;gap:10px;padding:12px;position:relative}
+h3.grp{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 14px 6px}
+.list{padding:0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin:8px 0;padding:12px}
 .card.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft),var(--shadow)}
-.card .ck{flex:0 0 auto;padding-top:2px}
-.card input[type=checkbox]{width:24px;height:24px;accent-color:var(--teal);margin:0;cursor:pointer}
-.card .body{flex:1;min-width:0;overflow-wrap:anywhere}
-.card .top{display:block}
-.card .title{font-weight:650;font-size:15.5px;line-height:1.3;cursor:pointer}
+.card .title{font-weight:650;font-size:15.5px;line-height:1.3}
 .card .time{font-weight:700;color:var(--teal);font-size:13px;margin-top:2px}
 .meta{font-size:13px;color:var(--muted);margin-top:3px}
-.meta a{white-space:nowrap}
-.cost{font-size:13.5px;margin-top:6px}
-.cost b{font-size:15px}
+.cost{font-size:13px;margin-top:6px}
+.cost .fam{display:inline-block;margin-right:10px}
 .cost .bands{color:var(--muted);font-size:12.5px}
 .note{font-size:13px;margin-top:6px;color:#2d3d48}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
@@ -69,36 +53,58 @@ h3.grp{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(
 .tag.ok{background:var(--green-soft);color:var(--green)}
 .tag.tbc{background:var(--amber-soft);color:var(--amber)}
 .tag.cat{background:var(--teal-soft);color:#0b5d64}
-.tag.only{background:#ede7f6;color:#4a2c8a}
-.tag.no7{background:var(--red-soft);color:var(--red)}
+.tag.adult{background:#2b2b2b;color:#fff}
 .tag a{color:inherit}
-.empty{color:var(--muted);font-size:14px;padding:6px 2px 10px}
-details.more{margin:10px 0 4px}
-details.more summary{cursor:pointer;list-style:none;font-weight:600;font-size:14px;color:var(--teal);padding:10px 12px;border:1px dashed #9fcfd4;border-radius:10px;background:#fff}
-details.more summary::-webkit-details-marker{display:none}
-details.more summary::after{content:" ▾"}
-details.more[open] summary::after{content:" ▴"}
+.body{overflow-wrap:anywhere;min-width:0}
+.added{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.added .row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--teal-soft);border-radius:10px;padding:7px 10px;font-size:13px}
+.added .row b{color:#0b5d64}
+.linkbtn{appearance:none;border:0;background:none;color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer;padding:0;white-space:nowrap}
+.addbtn{appearance:none;margin-top:10px;width:100%;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:10px;padding:10px;font-weight:650;font-size:14px;cursor:pointer}
+.card.open .addbtn{background:var(--teal);color:#fff}
+.panel{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.panel .lbl{font-size:12.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{appearance:none;border:0;background:#fff;font-size:13px;padding:7px 11px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:600}
+.dates{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{appearance:none;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:10px;padding:7px 9px;font-size:13px;font-weight:600;cursor:pointer;line-height:1.15;text-align:center}
+.dchip small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.dchip.off{border-color:var(--line);color:#a9b4bb;background:#f6f8f9;cursor:not-allowed;text-decoration:line-through}
+.busy{font-size:12.5px;color:var(--muted);margin-top:8px}
+.blocked{background:var(--red-soft);border:1px solid #f3c2bd;color:#7a1c16;border-radius:10px;padding:9px 11px;font-size:13px;margin-top:8px}
+.blocked button{appearance:none;display:block;margin-top:6px;border:1px solid #e0a39d;background:#fff;color:var(--red);border-radius:8px;padding:6px 9px;font-size:12.5px;cursor:pointer;text-align:left}
+.ua{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+.ua input{width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:15px}
 #itinerario{padding:14px 12px}
 .summary{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
 .summary .big{font-size:26px;font-weight:750;letter-spacing:-.02em}
 .summary .row{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:2px}
+table.bud{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+table.bud th,table.bud td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.bud th:first-child,table.bud td:first-child{text-align:left}
+table.bud th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+table.bud tr.tot td{font-weight:750;border-bottom:0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .btn{appearance:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font:600 14px/1.2 inherit;color:var(--ink);cursor:pointer;text-align:center;text-decoration:none}
 .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
-.it-day{margin-top:18px}
-.it-day h2{font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.it-day h2 small{font-size:13px;color:var(--muted);font-weight:500}
+.viewseg{margin:14px 0 2px}
+.it-day{margin-top:18px;scroll-margin-top:60px}
+.it-day h2{font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.it-day h2 small{font-size:12.5px;color:var(--muted);font-weight:500}
 .it{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:10px 12px;margin:6px 0}
+.it.fM{border-left-color:var(--m)} .it.fC{border-left-color:var(--c)}
 .it .h{display:flex;justify-content:space-between;gap:8px}
 .it .t{font-weight:650;min-width:0;overflow-wrap:anywhere}
 .it .when{font-weight:700;color:var(--teal);font-size:13px;white-space:nowrap;flex:0 0 auto}
-.it .m{font-size:12.5px;color:var(--muted);margin-top:2px}
-.warn{color:var(--red);font-size:12.5px;margin-top:4px}
-.it .rm{appearance:none;border:0;background:none;color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer;padding:0;margin-top:4px}
+.it .m{font-size:12.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.fb{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;vertical-align:1px}
+.fb.M{background:var(--m-soft);color:var(--m)} .fb.C{background:var(--c-soft);color:var(--c)} .fb.A{background:var(--teal-soft);color:#0b5d64}
 .free{color:var(--muted);font-size:13px;font-style:italic;margin:4px 0 0}
+.daynote{background:var(--amber-soft);border:1px solid #f0c58a;color:#6d3a00;border-radius:10px;padding:7px 10px;font-size:12.5px;margin:4px 0 6px}
 footer.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(16,33,43,.08);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 footer.bar .wrap{display:flex;align-items:center;gap:10px}
-footer.bar .tot{flex:1;font-size:13px;color:var(--muted);line-height:1.25}
+footer.bar .tot{flex:1;min-width:0;font-size:12.5px;color:var(--muted);line-height:1.25}
 footer.bar .tot b{display:block;color:var(--ink);font-size:16px}
 #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;border-radius:10px;padding:9px 14px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:40;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -106,14 +112,14 @@ footer.bar .tot b{display:block;color:var(--ink);font-size:16px}
 .foot h4{margin:14px 0 4px;color:var(--ink);font-size:13.5px}
 .foot ul{margin:4px 0;padding-left:18px}
 .shared-banner{background:var(--green-soft);color:var(--green);border:1px solid #b9dfc5;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:10px}
+.empty{color:var(--muted);font-size:14px;padding:6px 2px 10px}
 [hidden]{display:none!important}
-@media (min-width:700px){ .hero h1{font-size:28px} section.day{padding:20px 16px 6px} }
+@media (min-width:700px){ .hero h1{font-size:28px} }
 @media print{
-  nav.tabs,#daybar,footer.bar,#opciones,.actions,.filters,.it .rm,#toast,.shared-banner{display:none!important}
+  nav.tabs,footer.bar,#catalogo,.actions,.viewseg,.it .linkbtn,#toast,.shared-banner,.daynote{display:none!important}
   #itinerario{display:block!important;padding:0}
   body{background:#fff;padding:0}
   header.hero{background:none;color:#000;padding:0 0 8px}
-  .hero .who span{border-color:#999}
   .it{break-inside:avoid}
 }
 </style>
@@ -122,33 +128,29 @@ footer.bar .tot b{display:block;color:var(--ink);font-size:16px}
 <header class="hero">
   <div class="wrap">
     <h1>❄️ Invierno en North Van</h1>
-    <p>Mar 29 dic 2026 → Dom 10 ene 2027 · Opciones por día, traslados desde Deep Cove y presupuesto</p>
-    <div class="who">
-      <span>Visitas (5): 2 adultos · 14, 12 y 7 años</span>
-      <span>Anfitriones (4): 2 adultos · 14 y 13 años</span>
-    </div>
+    <p>Mar 29 dic 2026 → Dom 10 ene 2027 · Elige actividades y fechas; el itinerario y el presupuesto por familia se arman solos.</p>
+    <div class="who" id="who"></div>
   </div>
 </header>
 
 <nav class="tabs" role="tablist">
-  <button role="tab" id="tab-op" aria-selected="true" aria-controls="opciones">Opciones</button>
-  <button role="tab" id="tab-it" aria-selected="false" aria-controls="itinerario">Itinerario <span class="badge" id="badge">0</span></button>
+  <button role="tab" id="tab-ca" aria-selected="true" aria-controls="catalogo">Actividades</button>
+  <button role="tab" id="tab-it" aria-selected="false" aria-controls="itinerario">Itinerario y $ <span class="badge" id="badge">0</span></button>
 </nav>
-<div id="daybar" aria-label="Días"></div>
 
 <div class="wrap">
-  <div id="opciones" role="tabpanel" aria-labelledby="tab-op">
+  <div id="catalogo" role="tabpanel" aria-labelledby="tab-ca">
     <div class="filters" id="filters"></div>
-    <div class="legend">Marca ✔ lo que te guste. Se guarda en este celular y arma el <b>Itinerario</b> solo. Costos ≈ en CAD para el grupo de ese día; 🚗 = minutos aprox. desde Deep Cove sin tráfico (toca “Ruta” para tiempo real).</div>
-    <div id="days"></div>
+    <div class="legend">Toca <b>Agregar</b>, elige quién va y la fecha. Solo aparecen los días libres para esa familia; si una franja (mañana, tarde o noche) ya está ocupada, ese día se bloquea. Todo se guarda en este celular.</div>
+    <div id="cards"></div>
   </div>
   <div id="itinerario" role="tabpanel" aria-labelledby="tab-it" hidden></div>
   <div class="foot" id="foot"></div>
 </div>
 
 <footer class="bar"><div class="wrap">
-  <div class="tot" id="bartot"><b>$0</b>0 actividades</div>
-  <button class="btn" id="bar-it">Ver itinerario</button>
+  <div class="tot" id="bartot"></div>
+  <button class="btn" id="bar-it">Itinerario</button>
   <button class="btn primary" id="bar-share">Compartir</button>
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -162,45 +164,41 @@ const OPT = T.options;
 const BYK = Object.fromEntries(OPT.map(o => [o.k, o]));
 const DAYS = T.days;
 const DI = Object.fromEntries(DAYS.map((d, i) => [d.d, i]));
-const GROUPS = {
-  todos:   { label: "Todos (9)",  short: "Todos",  ages: [40,40,40,40,14,14,13,12,7], cars: 2 },
-  visitas: { label: "Visitas (5)", short: "Visitas", ages: [40,40,14,12,7], cars: 1 }
-};
+const FAM = T.families;                       // {M:{name, ages, label}, C:{...}}
+const CH_EVENING = new Set(T.hostEveningOnly); // fechas en que los Chinchilla solo pueden de noche
+const CH_EVENING_FROM = 17 * 60 + 30;
+const SLOTS = [["mañana", 360, 720], ["tarde", 720, 1020], ["noche", 1020, 1620]];
 const DOW = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
 const MON = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-const LS = "itin-nv-2027-v1";
+const LS = "itin-nv-2027-v2";
 const ORIGIN = "Deep Cove, North Vancouver, BC";
+const CAT_ORDER = ["Fin de año","Ski / Nieve","Deportes","Shows","Solo adultos","Luces","Patinaje","Museos","Experiencias","Excursión"];
 
 /* ---------- state ---------- */
-let state = { sel: [], g: {}, f: { cat: "all", ok7: false, conf: false } };
+let state = { items: [], ua: {}, seq: 1 };
+let ui = { cat: "all", ok7: false, conf: false, open: null, pick: {}, view: "A" };
 let shared = false;
+function validItem(it){ const o = BYK[it.k]; return o && DAYS[it.d] && o.days.includes(DAYS[it.d].d) && ["M","C","A"].includes(it.f); }
 function load(){
   const q = new URLSearchParams(location.search);
-  if (q.has("s") || q.has("g")) {
+  if (q.has("i")) {
     shared = true;
-    state.sel = (q.get("s") || "").split("_").filter(Boolean).filter(x => { const [k, i] = x.split("."); return BYK[k] && DAYS[+i]; });
-    const gs = q.get("g") || "";
-    DAYS.forEach((d, i) => { if (gs[i] === "t") state.g[i] = "todos"; else if (gs[i] === "v") state.g[i] = "visitas"; });
-    save();
-    return;
+    state.items = (q.get("i") || "").split("_").filter(Boolean).map((x, n) => { const [k, d, s, f] = x.split("."); return { id: n + 1, k, d: +d, s: +s || 0, f }; }).filter(validItem);
+    state.seq = state.items.length + 1;
+    (q.get("ua") || "").split("_").filter(Boolean).forEach(x => { const [k, v] = x.split("."); if (BYK[k]) state.ua[k] = Math.max(0, +v || 0); });
+    if (["A","M","C"].includes(q.get("view"))) ui.view = q.get("view");
+    save(); return;
   }
-  try { const s = JSON.parse(localStorage.getItem(LS) || "null"); if (s && Array.isArray(s.sel)) { state.sel = s.sel.filter(x => { const [k, i] = x.split("."); return BYK[k] && DAYS[+i]; }); state.g = s.g || {}; } } catch(e) {}
+  try { const s = JSON.parse(localStorage.getItem(LS) || "null"); if (s && Array.isArray(s.items)) { state.items = s.items.filter(validItem); state.ua = s.ua || {}; state.seq = s.seq || (state.items.length + 1); } } catch(e) {}
 }
-function save(){ try { localStorage.setItem(LS, JSON.stringify({ sel: state.sel, g: state.g })); } catch(e) {} }
-function grp(i){ return state.g[i] || DAYS[i].def; }
-function isSel(k, i){ return state.sel.includes(k + "." + i); }
-function toggle(k, i){
-  const key = k + "." + i;
-  const at = state.sel.indexOf(key);
-  if (at >= 0) state.sel.splice(at, 1); else state.sel.push(key);
-  save(); renderBar(); renderDaybar(); syncUrl();
-}
-function shareUrl(){
+function save(){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {} }
+function shareUrl(view){
   const base = location.origin + location.pathname;
-  const g = DAYS.map((d, i) => (grp(i) === "todos" ? "t" : "v")).join("");
-  return base + "?s=" + state.sel.join("_") + "&g=" + g;
+  const i = state.items.map(it => [it.k, it.d, it.s, it.f].join(".")).join("_");
+  const ua = Object.entries(state.ua).filter(([k, v]) => BYK[k] && v >= 0).map(([k, v]) => k + "." + v).join("_");
+  return base + "?i=" + i + (ua ? "&ua=" + ua : "") + (view && view !== "A" ? "&view=" + view : "");
 }
-function syncUrl(){ if (shared) history.replaceState(null, "", shareUrl()); }
+function syncUrl(){ if (shared) history.replaceState(null, "", shareUrl(ui.view)); }
 
 /* ---------- helpers ---------- */
 function dt(iso){ const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); }
@@ -210,22 +208,45 @@ function fmtTime(min){ min = ((min % 1440) + 1440) % 1440; let h = Math.floor(mi
 function money(n){ return "$" + Math.round(n).toLocaleString("en-CA"); }
 function moneyP(n){ return "$" + (Math.round(n * 100) % 100 ? n.toFixed(2) : String(Math.round(n))); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
-function startOf(o, iso){ return (o.startBy && o.startBy[iso]) || o.start; }
 function timeOf(o, iso){ return (o.times && o.times[iso]) || o.time; }
+function startOf(o, iso){ return (o.startBy && o.startBy[iso]) || o.start; }
+function optsOf(o, iso){ return (o.opts && o.opts[iso]) || [[timeOf(o, iso), startOf(o, iso)]]; }
+function optOf(o, iso, s){ const ops = optsOf(o, iso); return ops[s] || ops[0]; }
+function spanDays(o, iso){ return [iso].concat(o.also || []); }
+function slotsOf(startMin, dur){ const e = startMin + Math.round((dur || 2) * 60); return SLOTS.filter(([n, a, b]) => startMin < b && e > a).map(x => x[0]); }
+function famsOf(f){ return f === "A" ? ["M", "C"] : [f]; }
+function famLabel(f){ return f === "A" ? "Ambas familias" : FAM[f].name; }
 function route(o){ return "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(ORIGIN) + "&destination=" + encodeURIComponent(o.addr || o.venue) + "&travelmode=driving"; }
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2400); }
+function fmtDays(o){
+  if (o.days.length === DAYS.length) return "Todos los días (29 dic – 10 ene)";
+  const parts = o.days.map(d => { const x = dt(d); return { n: x.getDate(), m: MON[x.getMonth()] }; });
+  const by = []; parts.forEach(p => { const last = by[by.length - 1]; if (last && last.m === p.m) last.n.push(p.n); else by.push({ m: p.m, n: [p.n] }); });
+  let s = by.map(g => g.n.join(", ") + " " + g.m).join(" · ");
+  if (o.also) s += " (paquete: " + [o.days[0]].concat(o.also).map(d => dt(d).getDate()).join("–") + ")";
+  return s;
+}
+
+/* ---------- money ---------- */
 function bandsFor(o, iso){ return (o.alt && iso && o.alt.days.includes(iso)) ? o.alt.bands : o.bands; }
 function priceIn(bands, age){ if (!bands) return 0; for (const b of bands) if (age >= b[0] && age <= b[1]) return b[2]; return null; }
-function cost(o, gkey, iso){
-  const g = GROUPS[gkey];
-  let ages = g.ages;
+function costFam(o, fm, iso){
+  let ages = FAM[fm].ages;
   if (o.who) ages = ages.filter(a => a >= o.who[0] && a <= o.who[1]);
+  if (!ages.length) return { sum: 0, unknown: false, missing: false, n: 0 };
   let sum = 0, unknown = !!o.est, missing = false;
-  if (o.fixedG && o.fixedG[gkey] != null) sum = o.fixedG[gkey];
-  else if (o.fixed != null) sum = o.fixed;
+  if (o.fixedF && o.fixedF[fm] != null) sum = o.fixedF[fm];
   else { const bs = bandsFor(o, iso); for (const a of ages) { const p = priceIn(bs, a); if (p == null) { unknown = true; missing = true; } else sum += p; } }
-  if (o.park) sum += o.park * g.cars;
+  if (o.park) sum += o.park;
+  if (o.ua) sum += (state.ua[o.k] || 0) * (o.ua.per === "adult" ? ages.filter(a => a >= 19).length : ages.length);
   return { sum, unknown, missing, n: ages.length };
 }
+function costItem(it){
+  const o = BYK[it.k], iso = DAYS[it.d].d, r = {};
+  famsOf(it.f).forEach(fm => { r[fm] = costFam(o, fm, iso); });
+  return r;
+}
+function fmtCost(c){ if (!c || c.n === 0) return "no aplica"; if (c.sum === 0 && c.missing) return "por confirmar"; if (c.sum === 0 && !c.unknown) return "gratis"; return "≈ " + money(c.sum) + (c.unknown ? "+" : ""); }
 function bandsText(o, iso){
   const bs = bandsFor(o, iso);
   if (!bs) return o.priceNote || "Gratis";
@@ -233,148 +254,204 @@ function bandsText(o, iso){
   const parts = bs.map(b => { const lab = b[3] || (b[1] >= 99 ? b[0] + "+" : b[0] + "–" + b[1]); return lab + " " + (b[2] == null ? "¿?" : b[2] === 0 ? "gratis" : moneyP(b[2])); });
   return parts.join(" · ") + (o.priceNote ? " · " + o.priceNote : "");
 }
-function costText(o, gkey, iso){
-  const c = cost(o, gkey, iso);
-  const who = o.who ? (c.n + " " + (o.who[1] <= 18 ? (c.n === 1 ? "niño" : "niños") : (c.n === 1 ? "persona" : "personas"))) : GROUPS[gkey].short.toLowerCase() + " (" + c.n + ")";
-  if (c.sum === 0 && !c.unknown) return "<b>Gratis</b>";
-  if (c.sum === 0 && c.missing) return "<b>Precio por confirmar</b> <span style='color:var(--amber)'>· ver Fuente</span>";
-  return "<b>≈ " + money(c.sum) + (c.unknown ? "+" : "") + "</b> para " + who + (o.park ? " · incl. estac." : "") + (c.missing ? " · <span style='color:var(--amber)'>falta algún precio</span>" : o.est ? " · <span style='color:var(--amber)'>precio “desde”</span>" : "");
+function totals(view){
+  const t = { M: { sum: 0, unk: false }, C: { sum: 0, unk: false } };
+  state.items.forEach(it => { const c = costItem(it); Object.entries(c).forEach(([fm, v]) => { t[fm].sum += v.sum; if (v.unknown) t[fm].unk = true; }); });
+  const fams = view === "A" || !view ? ["M", "C"] : [view];
+  const sum = fams.reduce((s, f) => s + t[f].sum, 0), unk = fams.some(f => t[f].unk);
+  return { t, sum, unk, n: itemsFor(view).length };
 }
-function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); }
+function itemsFor(view){ return state.items.filter(it => !view || view === "A" || famsOf(it.f).includes(view)); }
 
-/* ---------- filters ---------- */
-const CATS = ["all", ...Array.from(new Set(OPT.map(o => o.cat)))];
+/* ---------- availability ---------- */
+function occupancy(){
+  const occ = { M: {}, C: {} };
+  state.items.forEach(it => {
+    const o = BYK[it.k], iso = DAYS[it.d].d, op = optOf(o, iso, it.s), sl = slotsOf(toMin(op[1]), o.dur);
+    spanDays(o, iso).forEach(dd => famsOf(it.f).forEach(fm => { occ[fm][dd] = occ[fm][dd] || {}; sl.forEach(x => { occ[fm][dd][x] = it; }); }));
+  });
+  return occ;
+}
+function check(o, iso, s, f, occ){
+  const st = toMin(optOf(o, iso, s)[1]), sl = slotsOf(st, o.dur);
+  const conf = new Set(); let work = false;
+  famsOf(f).forEach(fm => spanDays(o, iso).forEach(dd => {
+    if (fm === "C" && CH_EVENING.has(dd) && st < CH_EVENING_FROM) work = true;
+    const m = occ[fm][dd] || {}; sl.forEach(x => { if (m[x]) conf.add(m[x]); });
+  }));
+  return { ok: !conf.size && !work, conf: [...conf], work };
+}
+function itemText(it){ const o = BYK[it.k], iso = DAYS[it.d].d; return "«" + o.t + "» " + dayLabel(iso, true) + " (" + famLabel(it.f) + ")"; }
+
+/* ---------- catalog ---------- */
+const CATS = ["all", ...CAT_ORDER.filter(c => OPT.some(o => o.cat === c))];
 function renderFilters(){
-  const f = state.f;
-  let h = CATS.map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${f.cat === c}">${c === "all" ? "Todo" : esc(c)}</button>`).join("");
-  h += `<button class="chip" data-f="ok7" aria-pressed="${f.ok7}">Apto 7 años</button>`;
-  h += `<button class="chip" data-f="conf" aria-pressed="${f.conf}">Solo confirmados</button>`;
+  let h = CATS.map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${ui.cat === c}">${c === "all" ? "Todo" : esc(c)}</button>`).join("");
+  h += `<button class="chip" data-f="ok7" aria-pressed="${ui.ok7}">Apto 7 años</button>`;
+  h += `<button class="chip" data-f="conf" aria-pressed="${ui.conf}">Solo confirmados</button>`;
   document.getElementById("filters").innerHTML = h;
 }
 document.getElementById("filters").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.cat) state.f.cat = b.dataset.cat; else state.f[b.dataset.f] = !state.f[b.dataset.f];
-  renderFilters(); renderDays();
+  if (b.dataset.cat) ui.cat = b.dataset.cat; else ui[b.dataset.f] = !ui[b.dataset.f];
+  renderFilters(); renderCards();
 });
 function pass(o){
-  const f = state.f;
-  if (f.cat !== "all" && o.cat !== f.cat) return false;
-  if (f.ok7 && o.ok7 === false) return false;
-  if (f.conf && o.status !== "ok") return false;
+  if (ui.cat !== "all" && o.cat !== ui.cat) return false;
+  if (ui.ok7 && (o.ok7 === false || (o.who && o.who[0] > 7))) return false;
+  if (ui.conf && o.status !== "ok") return false;
   return true;
 }
-
-/* ---------- options view ---------- */
-function card(o, i){
-  const iso = DAYS[i].d, gkey = grp(i), on = isSel(o.k, i);
-  const only = o.days.length <= 2;
-  const tags = [];
-  tags.push(`<span class="tag cat">${esc(o.cat)}</span>`);
-  if (only) tags.push(`<span class="tag only">${o.days.length === 1 ? "Solo este día" : "Solo 2 días"}</span>`);
-  if (o.also) tags.push(`<span class="tag only">Paquete: incluye ${o.also.map(x => dayLabel(x, false)).join(" y ")}</span>`);
+function panelHtml(o){
+  const f = ui.pick[o.k] || o.defFam || "A";
+  const occ = occupancy();
+  const chips = [], busy = new Map(); let any = false, work = false;
+  o.days.forEach(iso => {
+    const ops = optsOf(o, iso);
+    ops.forEach((op, s) => {
+      const r = check(o, iso, s, f, occ);
+      const lab = dayLabel(iso, true) + (ops.length > 1 || o.opts ? `<small>${esc(op[0])}</small>` : "");
+      if (r.ok) { any = true; chips.push(`<button class="dchip" data-add="${o.k}|${DI[iso]}|${s}">${lab}</button>`); }
+      else { chips.push(`<button class="dchip off" disabled title="Ocupado">${lab}</button>`); r.conf.forEach(c => busy.set(c.id, c)); if (r.work) work = true; }
+    });
+  });
+  let h = `<div class="panel"><div class="lbl">¿Quién va?</div>
+    <div class="seg" data-k="${o.k}">${["M","C","A"].map(x => `<button data-fam="${x}" aria-pressed="${f === x}">${x === "A" ? "Ambas" : FAM[x].name}</button>`).join("")}</div>`;
+  h += `<div class="lbl">Elige fecha${o.opts ? " y función" : ""}</div><div class="dates">${chips.join("")}</div>`;
+  if (any && (busy.size || work)) {
+    const parts = [...busy.values()].map(c => itemText(c));
+    if (work) parts.push("los Chinchilla solo pueden en la noche del 4 al 8 ene");
+    h += `<div class="busy">Tachados: ${esc(parts.join(" · "))}</div>`;
+  }
+  if (!any) {
+    h += `<div class="blocked"><b>No quedan fechas libres para ${esc(famLabel(f))}.</b>`;
+    if (busy.size) h += ` Se tiene que cancelar ${busy.size > 1 ? "alguna de estas" : "esta"} para poder ir a esta actividad:` + [...busy.values()].map(c => `<button data-rm="${c.id}">✕ Cancelar ${esc(itemText(c))}</button>`).join("");
+    if (work) h += `<div style="margin-top:6px">Del 4 al 8 ene los Chinchilla solo están disponibles después de las 5:30 pm${f === "A" ? "; prueba con “" + esc(FAM.M.name) + "”" : ""}.</div>`;
+    h += `</div>`;
+  }
+  return h + `</div>`;
+}
+function card(o){
+  const mine = state.items.filter(it => it.k === o.k);
+  const open = ui.open === o.k;
+  const iso0 = o.days[0];
+  const tags = [o.who && o.who[0] >= 19 ? `<span class="tag adult">Solo adultos (19+)</span>` : `<span class="tag cat">${esc(o.cat)}</span>`];
   tags.push(o.status === "ok" ? `<span class="tag ok">Confirmado</span>` : `<span class="tag tbc">Por confirmar</span>`);
   if (o.book && o.book !== "No") tags.push(`<span class="tag">Reserva ${esc(o.book.toLowerCase())}</span>`);
-  if (o.ok7 === false) tags.push(`<span class="tag no7">No apto 7 años</span>`);
   if (o.ok7 === "?") tags.push(`<span class="tag tbc">Estatura mín. 122 cm</span>`);
   if (o.src) tags.push(`<span class="tag"><a href="${esc(o.src)}" target="_blank" rel="noopener">Fuente ↗</a></span>`);
-  if (o.src2) tags.push(`<span class="tag"><a href="${esc(o.src2)}" target="_blank" rel="noopener">Boletos ↗</a></span>`);
-  return `<div class="card${on ? " on" : ""}" data-k="${o.k}" data-i="${i}">
-    <div class="ck"><input type="checkbox" aria-label="Elegir ${esc(o.t)} el ${dayLabel(iso, true)}" ${on ? "checked" : ""}></div>
-    <div class="body">
-      <div class="top"><div class="title">${esc(o.t)}</div><div class="time">${esc(timeOf(o, iso))}</div></div>
-      <div class="meta">${esc(o.venue)} · 🚗 ≈${o.drive} min · <a href="${route(o)}" target="_blank" rel="noopener">Ruta</a></div>
-      <div class="cost">${costText(o, gkey, iso)}<div class="bands">${esc(bandsText(o, iso))}${o.parkNote ? " · " + esc(o.parkNote) : ""}</div></div>
-      ${o.note ? `<div class="note">${esc(o.note)}</div>` : ""}
-      <div class="tags">${tags.join("")}</div>
-    </div></div>`;
+  if (o.src2) tags.push(`<span class="tag"><a href="${esc(o.src2)}" target="_blank" rel="noopener">Más info ↗</a></span>`);
+  return `<div class="card${mine.length ? " on" : ""}${open ? " open" : ""}" id="c-${o.k}"><div class="body">
+    <div class="title">${esc(o.t)}</div>
+    <div class="time">${esc(fmtDays(o))}</div>
+    <div class="meta">${esc(o.time || "Horario según el día")} · ${esc(o.venue)} · 🚗 ≈${o.drive} min · <a href="${route(o)}" target="_blank" rel="noopener">Ruta</a></div>
+    <div class="cost">${costInner(o)}</div>
+    ${o.ua ? `<div class="ua"><label for="ua-${o.k}">${esc(o.ua.label)}:</label> $<input id="ua-${o.k}" type="number" inputmode="numeric" min="0" step="10" data-ua="${o.k}" value="${state.ua[o.k] || 0}"> <span class="bands uahint">${uaHint(o)}</span></div>` : ""}
+    ${o.note ? `<div class="note">${esc(o.note)}</div>` : ""}
+    <div class="tags">${tags.join("")}</div>
+    ${mine.length ? `<div class="added">${mine.map(it => { const iso = DAYS[it.d].d, op = optOf(o, iso, it.s); return `<div class="row"><span>✔ <b>${dayLabel(iso, true)}</b> · ${esc(op[0])} · <span class="fb ${it.f}">${esc(famLabel(it.f))}</span></span><button class="linkbtn" data-rm="${it.id}">Quitar</button></div>`; }).join("")}</div>` : ""}
+    <button class="addbtn" data-open="${o.k}">${open ? "Cerrar" : mine.length ? "+ Agregar otra fecha" : "Agregar"}</button>
+    ${open ? panelHtml(o) : ""}
+  </div></div>`;
 }
-function renderDays(){
-  const out = [];
-  DAYS.forEach((d, i) => {
-    const gkey = grp(i);
-    const list = OPT.filter(o => o.days.includes(d.d) && pass(o));
-    const ev = list.filter(o => o.days.length <= 3).sort((a, b) => toMin(startOf(a, d.d)) - toMin(startOf(b, d.d)));
-    const rec = list.filter(o => o.days.length > 3).sort((a, b) => (a.rank || 50) - (b.rank || 50) || toMin(startOf(a, d.d)) - toMin(startOf(b, d.d)));
-    const showAll = state.f.cat !== "all";
-    const recTop = rec.filter(o => showAll || (o.rank || 50) <= 2 || isSel(o.k, i));
-    const recMore = rec.filter(o => !recTop.includes(o));
-    out.push(`<section class="day" id="d${i}">
-      <div class="dayhead"><div><h2>${dayLabel(d.d, true)}</h2><div class="sub">${esc(d.sub || "")}</div></div>
-        <div class="seg" data-i="${i}"><button data-g="todos" aria-pressed="${gkey === "todos"}">Todos 9</button><button data-g="visitas" aria-pressed="${gkey === "visitas"}">Visitas 5</button></div></div>
-      ${d.note ? `<div class="daynote">${esc(d.note)}</div>` : ""}
-      ${ev.length ? `<h3 class="grp">Eventos de este día</h3>` + ev.map(o => card(o, i)).join("") : ""}
-      ${recTop.length ? `<h3 class="grp">${showAll ? "También abierto este día" : "Recomendados (abiertos este día)"}</h3>` + recTop.map(o => card(o, i)).join("") : ""}
-      ${recMore.length ? `<details class="more"><summary>Más opciones abiertas este día (${recMore.length})</summary>${recMore.map(o => card(o, i)).join("")}</details>` : ""}
-      ${!list.length ? `<div class="empty">Sin opciones con estos filtros.</div>` : ""}
-    </section>`);
-  });
-  document.getElementById("days").innerHTML = out.join("");
+function costInner(o){
+  const iso0 = o.days[0], cM = costFam(o, "M", iso0), cC = costFam(o, "C", iso0);
+  return `<span class="fam"><span class="fb M">${esc(FAM.M.name)}</span>${fmtCost(cM)}</span><span class="fam"><span class="fb C">${esc(FAM.C.name)}</span>${fmtCost(cC)}</span>
+      <div class="bands">${esc(bandsText(o, iso0))}${o.parkNote ? " · " + esc(o.parkNote) : ""}</div>`;
 }
-document.getElementById("days").addEventListener("click", e => {
-  const seg = e.target.closest(".seg button");
-  if (seg) { const i = +seg.parentNode.dataset.i; state.g[i] = seg.dataset.g; save(); syncUrl(); renderDays(); renderBar(); return; }
-  if (e.target.closest("a")) return;
-  const c = e.target.closest(".card"); if (!c) return;
-  if (!e.target.matches("input") && !e.target.closest(".title") && !e.target.closest(".ck")) return;
-  const k = c.dataset.k, i = +c.dataset.i;
-  toggle(k, i);
-  const on = isSel(k, i);
-  c.classList.toggle("on", on);
-  c.querySelector("input").checked = on;
+function uaHint(o){ return state.ua[o.k] > 0 ? "se suma al presupuesto de cada familia" : "escribe el monto para sumarlo"; }
+function renderCards(){
+  const list = OPT.filter(pass).sort((a, b) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat) || (a.rank || 50) - (b.rank || 50));
+  const out = []; let cat = null;
+  list.forEach(o => { if (o.cat !== cat) { cat = o.cat; out.push(`<h3 class="grp">${esc(cat)}</h3>`); } out.push(card(o)); });
+  if (!list.length) out.push(`<p class="empty" style="padding:14px">Sin actividades con estos filtros.</p>`);
+  document.getElementById("cards").innerHTML = `<div class="list">${out.join("")}</div>`;
+}
+function rerenderCard(k){ const el = document.getElementById("c-" + k); if (el) el.outerHTML = card(BYK[k]); }
+document.getElementById("cards").addEventListener("click", e => {
+  const t = e.target;
+  const ob = t.closest("[data-open]");
+  if (ob) { const k = ob.dataset.open; const prev = ui.open; ui.open = prev === k ? null : k; if (prev && prev !== k) rerenderCard(prev); rerenderCard(k); return; }
+  const fb = t.closest(".seg button[data-fam]");
+  if (fb) { const k = fb.parentNode.dataset.k; ui.pick[k] = fb.dataset.fam; rerenderCard(k); return; }
+  const ad = t.closest("[data-add]");
+  if (ad) {
+    const [k, d, s] = ad.dataset.add.split("|"); const o = BYK[k];
+    const f = ui.pick[k] || o.defFam || "A";
+    const r = check(o, DAYS[+d].d, +s, f, occupancy()); if (!r.ok) { toast("Ese horario ya no está libre"); rerenderCard(k); return; }
+    state.items.push({ id: state.seq++, k, d: +d, s: +s, f });
+    save(); syncUrl(); ui.open = null; rerenderCard(k); renderBar();
+    toast("Agregado: " + dayLabel(DAYS[+d].d, true) + " · " + famLabel(f)); return;
+  }
+  const rm = t.closest("[data-rm]");
+  if (rm) { removeItem(+rm.dataset.rm); return; }
 });
+document.getElementById("cards").addEventListener("input", e => {
+  const inp = e.target.closest("[data-ua]"); if (!inp) return;
+  const k = inp.dataset.ua, o = BYK[k];
+  state.ua[k] = Math.max(0, Math.round(+inp.value || 0)); save(); syncUrl(); renderBar();
+  const el = document.getElementById("c-" + k);
+  if (el) { el.querySelector(".cost").innerHTML = costInner(o); el.querySelector(".uahint").textContent = uaHint(o); }
+});
+function removeItem(id){
+  const it = state.items.find(x => x.id === id); if (!it) return;
+  state.items = state.items.filter(x => x.id !== id); save(); syncUrl();
+  toast("Cancelado: " + BYK[it.k].t);
+  if (!document.getElementById("catalogo").hidden) renderCards(); else renderIt();
+  renderBar();
+}
 
 /* ---------- itinerary ---------- */
-function selByDay(){
+function byDay(view){
   const by = DAYS.map(() => []);
-  state.sel.forEach(x => { const [k, i] = x.split("."); const o = BYK[k]; by[+i].push({ o, cont: false, from: +i });
-    (o.also || []).forEach(d => { if (DI[d] != null) by[DI[d]].push({ o, cont: true, from: +i }); }); });
-  by.forEach((arr, i) => arr.sort((a, b) => toMin(startOf(a.o, DAYS[i].d)) - toMin(startOf(b.o, DAYS[i].d))));
+  itemsFor(view).forEach(it => { const o = BYK[it.k], iso = DAYS[it.d].d;
+    spanDays(o, iso).forEach((dd, n) => { if (DI[dd] != null) by[DI[dd]].push({ it, o, cont: n > 0, op: optOf(o, iso, it.s) }); }); });
+  by.forEach(arr => arr.sort((a, b) => toMin(a.op[1]) - toMin(b.op[1])));
   return by;
 }
-function totals(){
-  let sum = 0, unknown = 0, tbc = 0;
-  state.sel.forEach(x => { const [k, i] = x.split("."); const o = BYK[k]; const c = cost(o, grp(+i), DAYS[+i].d); sum += c.sum; if (c.unknown) unknown++; if (o.status !== "ok") tbc++; });
-  return { sum, unknown, tbc, n: state.sel.length };
-}
 function renderIt(){
-  const by = selByDay(), t = totals();
+  const view = ui.view, t = totals(view), by = byDay(view);
   const h = [];
-  if (shared) h.push(`<div class="shared-banner">Estás viendo un itinerario compartido. Si marcas o quitas algo, el cambio se guarda solo en tu celular.</div>`);
-  h.push(`<div class="summary"><div class="big">≈ ${money(t.sum)}${t.unknown ? "+" : ""} CAD</div>
-    <div class="row"><span>${t.n} actividades</span>${t.tbc ? `<span>${t.tbc} por confirmar</span>` : ""}<span>sin comida ni gasolina</span></div>
+  if (shared) h.push(`<div class="shared-banner">Estás viendo un itinerario compartido. Si agregas o quitas algo, el cambio se guarda solo en tu celular.</div>`);
+  const rows = [];
+  const fams = view === "A" ? ["M", "C"] : [view];
+  fams.forEach(fm => rows.push(`<tr><td><span class="fb ${fm}">${esc(FAM[fm].name)}</span></td><td>${itemsFor(fm).length}</td><td>${money(t.t[fm].sum)}${t.t[fm].unk ? "+" : ""}</td></tr>`));
+  if (fams.length > 1) rows.push(`<tr class="tot"><td>Total</td><td>${state.items.length}</td><td>${money(t.sum)}${t.unk ? "+" : ""}</td></tr>`);
+  h.push(`<div class="summary">
+    <div class="seg viewseg" id="viewseg">${["A","M","C"].map(x => `<button data-view="${x}" aria-pressed="${view === x}">${x === "A" ? "Ambas" : esc(FAM[x].name)}</button>`).join("")}</div>
+    <table class="bud"><thead><tr><th>Familia</th><th>Actividades</th><th>Presupuesto</th></tr></thead><tbody>${rows.join("")}</tbody></table>
+    <div class="row" style="margin-top:6px"><span>CAD, sin comida ni gasolina · “+” = falta algún precio</span></div>
     <div class="actions">
       <button class="btn primary" data-act="share">Compartir link</button>
       <button class="btn" data-act="wa">Copiar texto (WhatsApp)</button>
       <button class="btn" data-act="ics">Agregar a calendario</button>
       <button class="btn" data-act="print">Imprimir / PDF</button>
     </div></div>`);
-  if (!t.n) h.push(`<p class="empty" style="margin-top:16px">Aún no hay nada marcado. Ve a <b>Opciones</b> y marca con ✔ lo que te guste.</p>`);
+  if (!t.n) h.push(`<p class="empty" style="margin-top:16px">Aún no hay actividades${view !== "A" ? " para " + esc(FAM[view].name) : ""}. Ve a <b>Actividades</b> y toca <b>Agregar</b>.</p>`);
   by.forEach((arr, i) => {
-    const d = DAYS[i], gkey = grp(i);
-    let sub = 0, unk = false; arr.forEach(e => { if (e.cont) return; const c = cost(e.o, gkey, d.d); sub += c.sum; unk = unk || c.unknown; });
-    h.push(`<div class="it-day"><h2>${dayLabel(d.d, true)} <small>${GROUPS[gkey].label}${arr.length ? " · " + (sub === 0 && unk ? "precio por confirmar" : sub === 0 ? "gratis" : money(sub) + (unk ? "+" : "")) : ""}</small></h2>`);
+    const d = DAYS[i];
+    let sub = { M: 0, C: 0 }, unk = false;
+    arr.forEach(e => { if (e.cont) return; const c = costItem(e.it); Object.entries(c).forEach(([fm, v]) => { if (fams.includes(fm)) { sub[fm] += v.sum; unk = unk || v.unknown; } }); });
+    const subTxt = arr.length ? fams.map(fm => `<span class="fb ${fm}">${esc(FAM[fm].name[0])}</span>${money(sub[fm])}`).join(" ") + (unk ? "+" : "") : "";
+    h.push(`<div class="it-day" id="it-${i}"><h2>${dayLabel(d.d, true)} <small>${subTxt}</small></h2>`);
+    if (d.note) h.push(`<div class="daynote">${esc(d.note)}</div>`);
     if (!arr.length) { h.push(`<p class="free">Libre</p></div>`); return; }
-    arr.forEach((en, j) => {
-      const o = en.o;
-      const s = toMin(startOf(o, d.d)), e = s + Math.round((o.dur || 2) * 60);
-      const leave = s - o.drive - 10;
-      let warn = "";
-      for (let q = 0; q < j; q++) { const pv = arr[q].o; const ps = toMin(startOf(pv, d.d)), pe = ps + Math.round((pv.dur || 2) * 60); if (pe + 15 > s) warn = `⚠️ Se empalma con “${esc(pv.t)}” (termina ≈${fmtTime(pe)})`; }
-      const c = cost(o, gkey, d.d);
-      const price = en.cont ? "incluido en el paquete" : (c.sum === 0 && c.missing ? "precio por confirmar" : c.sum || c.unknown ? "≈ " + money(c.sum) + (c.unknown ? "+" : "") : "Gratis");
-      h.push(`<div class="it"${en.cont ? ' style="border-left-color:#9fd6db"' : ""}><div class="h"><div class="t">${esc(o.t)}${en.cont ? " <small style='color:var(--muted);font-weight:500'>(continúa)</small>" : ""}</div><div class="when">${fmtTime(s)}–${fmtTime(e)}</div></div>
+    arr.forEach(e => {
+      const o = e.o, s = toMin(e.op[1]), end = s + Math.round((o.dur || 2) * 60), leave = s - o.drive - 10;
+      const c = costItem(e.it);
+      const price = e.cont ? "incluido en el paquete" : Object.entries(c).filter(([fm]) => fams.includes(fm)).map(([fm, v]) => FAM[fm].name + " " + fmtCost(v)).join(" · ");
+      h.push(`<div class="it f${e.it.f}"><div class="h"><div class="t"><span class="fb ${e.it.f}">${esc(e.it.f === "A" ? "Ambas" : FAM[e.it.f].name)}</span>${esc(o.t)}${e.cont ? " <small style='color:var(--muted);font-weight:500'>(continúa)</small>" : ""}</div><div class="when">${fmtTime(s)}–${fmtTime(end)}</div></div>
         <div class="m">${esc(o.venue)} · salir de Deep Cove ≈${fmtTime(leave)} (🚗 ${o.drive} min) · <a href="${route(o)}" target="_blank" rel="noopener">Ruta</a></div>
-        <div class="m">${price} · ${esc(timeOf(o, d.d))}${o.book && o.book !== "No" && !en.cont ? " · Reserva " + esc(o.book.toLowerCase()) : ""}${o.status !== "ok" ? " · <b style='color:var(--amber)'>por confirmar</b>" : ""}${o.src ? ` · <a href="${esc(o.src)}" target="_blank" rel="noopener">Fuente</a>` : ""}</div>
-        ${warn ? `<div class="warn">${warn}</div>` : ""}
-        ${en.cont ? "" : `<button class="rm" data-k="${o.k}" data-i="${i}">Quitar</button>`}</div>`);
+        <div class="m">${esc(price)}${o.book && o.book !== "No" && !e.cont ? " · Reserva " + esc(o.book.toLowerCase()) : ""}${o.status !== "ok" ? " · <b style='color:var(--amber)'>por confirmar</b>" : ""}${o.src ? ` · <a href="${esc(o.src)}" target="_blank" rel="noopener">Fuente</a>` : ""}</div>
+        ${e.cont ? "" : `<button class="linkbtn" data-rm="${e.it.id}">Cancelar</button>`}</div>`);
     });
     h.push(`</div>`);
   });
   document.getElementById("itinerario").innerHTML = h.join("");
 }
 document.getElementById("itinerario").addEventListener("click", e => {
-  const rm = e.target.closest(".rm");
-  if (rm) { toggle(rm.dataset.k, +rm.dataset.i); renderIt(); renderDays(); return; }
+  const v = e.target.closest("[data-view]"); if (v) { ui.view = v.dataset.view; syncUrl(); renderIt(); renderBar(); return; }
+  const rm = e.target.closest("[data-rm]"); if (rm) { removeItem(+rm.dataset.rm); return; }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act;
   if (a === "share") doShare();
@@ -385,22 +462,20 @@ document.getElementById("itinerario").addEventListener("click", e => {
 
 /* ---------- share / export ---------- */
 function waText(){
-  const by = selByDay(), t = totals();
-  const L = ["❄️ *Itinerario North Van · 29 dic – 10 ene*", ""];
+  const view = ui.view, by = byDay(view), t = totals(view);
+  const L = ["❄️ *Itinerario North Van · 29 dic – 10 ene*" + (view !== "A" ? " — " + FAM[view].name : ""), ""];
   by.forEach((arr, i) => {
     if (!arr.length) return;
-    const d = DAYS[i];
-    L.push("*" + dayLabel(d.d, true) + "* (" + GROUPS[grp(i)].short + ")");
-    arr.forEach(en => { const o = en.o, s = toMin(startOf(o, d.d)); L.push("• " + fmtTime(s) + " " + o.t + (en.cont ? " (continúa)" : "") + " — " + o.venue + " (🚗 " + o.drive + " min)"); });
+    L.push("*" + dayLabel(DAYS[i].d, true) + "*");
+    arr.forEach(e => L.push("• " + fmtTime(toMin(e.op[1])) + " " + e.o.t + (e.cont ? " (continúa)" : "") + " — " + famLabel(e.it.f) + " (🚗 " + e.o.drive + " min)"));
     L.push("");
   });
-  L.push("Presupuesto ≈ " + money(t.sum) + (t.unknown ? "+" : "") + " CAD (sin comida ni gasolina)");
-  L.push(shareUrl());
+  (view === "A" ? ["M", "C"] : [view]).forEach(fm => L.push("Presupuesto " + FAM[fm].name + ": ≈ " + money(t.t[fm].sum) + (t.t[fm].unk ? "+" : "") + " CAD"));
+  L.push("(sin comida ni gasolina)"); L.push(shareUrl(view));
   return L.join("\n");
 }
 function copyText(txt, msg){
-  const done = () => toast(msg);
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, msg));
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => toast(msg), () => fallbackCopy(txt, msg));
   else fallbackCopy(txt, msg);
 }
 function fallbackCopy(txt, msg){
@@ -409,64 +484,56 @@ function fallbackCopy(txt, msg){
   ta.remove();
 }
 function doShare(){
-  const url = shareUrl();
-  if (!state.sel.length) { toast("Marca al menos una actividad primero"); return; }
+  if (!state.items.length) { toast("Agrega al menos una actividad primero"); return; }
+  const url = shareUrl(ui.view);
   if (navigator.share) navigator.share({ title: "Itinerario North Van", text: "Itinerario 29 dic – 10 ene", url }).catch(() => {});
   else copyText(url, "Link copiado: mándalo por WhatsApp");
 }
-function icsDate(iso, min){ const [y, m, d] = iso.split("-"); const h = Math.floor(min / 60), mm = min % 60; return y + m + d + "T" + String(h).padStart(2, "0") + String(mm).padStart(2, "0") + "00"; }
+function icsDate(iso, min){ const [y, m, d] = iso.split("-"); return y + m + d + "T" + String(Math.floor(min / 60)).padStart(2, "0") + String(min % 60).padStart(2, "0") + "00"; }
 function icsEsc(s){ return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
 function downloadIcs(){
-  if (!state.sel.length) { toast("Marca al menos una actividad primero"); return; }
-  const by = selByDay();
+  const by = byDay(ui.view);
+  if (!by.some(a => a.length)) { toast("Agrega al menos una actividad primero"); return; }
   const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//itinerario-nv//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH",
     "BEGIN:VTIMEZONE","TZID:America/Vancouver","BEGIN:STANDARD","DTSTART:20261101T020000","TZOFFSETFROM:-0700","TZOFFSETTO:-0800","TZNAME:PST","END:STANDARD","END:VTIMEZONE"];
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
-  by.forEach((arr, i) => arr.forEach(en => {
-    const o = en.o, d = DAYS[i].d, s = toMin(startOf(o, d)), e = Math.min(s + Math.round((o.dur || 2) * 60), 1439);
-    L.push("BEGIN:VEVENT", "UID:" + o.k + "-" + d + "@itinerario-nv", "DTSTAMP:" + stamp,
-      "DTSTART;TZID=America/Vancouver:" + icsDate(d, s), "DTEND;TZID=America/Vancouver:" + icsDate(d, e),
-      "SUMMARY:" + icsEsc(o.t), "LOCATION:" + icsEsc(o.addr || o.venue),
-      "DESCRIPTION:" + icsEsc(timeOf(o, d) + " · Salir de Deep Cove ≈" + fmtTime(s - o.drive - 10) + (o.src ? " · " + o.src : "")),
+  by.forEach((arr, i) => arr.forEach(e => {
+    const d = DAYS[i].d, s = toMin(e.op[1]), en = Math.min(s + Math.round((e.o.dur || 2) * 60), 1439);
+    L.push("BEGIN:VEVENT", "UID:" + e.it.id + "-" + d + "-" + e.o.k + "@itinerario-nv", "DTSTAMP:" + stamp,
+      "DTSTART;TZID=America/Vancouver:" + icsDate(d, s), "DTEND;TZID=America/Vancouver:" + icsDate(d, en),
+      "SUMMARY:" + icsEsc(e.o.t + " [" + famLabel(e.it.f) + "]"), "LOCATION:" + icsEsc(e.o.addr || e.o.venue),
+      "DESCRIPTION:" + icsEsc(e.op[0] + " · Salir de Deep Cove ≈" + fmtTime(s - e.o.drive - 10) + (e.o.src ? " · " + e.o.src : "")),
       "END:VEVENT");
   }));
   L.push("END:VCALENDAR");
   const blob = new Blob([L.join("\r\n")], { type: "text/calendar;charset=utf-8" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "itinerario-north-van.ics"; document.body.appendChild(a); a.click(); a.remove();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "itinerario-north-van" + (ui.view !== "A" ? "-" + FAM[ui.view].name.toLowerCase() : "") + ".ics"; document.body.appendChild(a); a.click(); a.remove();
   toast("Calendario descargado (.ics)");
 }
 
 /* ---------- chrome ---------- */
 function renderBar(){
-  const t = totals();
-  document.getElementById("bartot").innerHTML = `<b>≈ ${money(t.sum)}${t.unknown ? "+" : ""}</b>${t.n} ${t.n === 1 ? "actividad" : "actividades"}`;
-  document.getElementById("badge").textContent = t.n;
+  const t = totals("A");
+  document.getElementById("bartot").innerHTML = `<b>≈ ${money(t.sum)}${t.unk ? "+" : ""}</b><span class="fb M">M</span>${money(t.t.M.sum)} · <span class="fb C">C</span>${money(t.t.C.sum)}`;
+  document.getElementById("badge").textContent = state.items.length;
 }
-function renderDaybar(){
-  const cnt = DAYS.map(() => 0); state.sel.forEach(x => cnt[+x.split(".")[1]]++);
-  document.getElementById("daybar").innerHTML = DAYS.map((d, i) => { const x = dt(d.d); return `<button data-i="${i}" class="${grp(i) === "visitas" ? "v" : ""}" title="${GROUPS[grp(i)].label}">${DOW[x.getDay()]}<b>${x.getDate()}</b><span class="n">${cnt[i] ? "✔" + cnt[i] : ""}</span></button>`; }).join("");
-}
-document.getElementById("daybar").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  const i = +b.dataset.i;
-  if (!document.getElementById("itinerario").hidden) { show("op"); }
-  const el = document.getElementById("d" + i); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-});
 function show(which){
-  const op = which === "op";
-  document.getElementById("opciones").hidden = !op;
-  document.getElementById("itinerario").hidden = op;
-  document.getElementById("tab-op").setAttribute("aria-selected", op);
-  document.getElementById("tab-it").setAttribute("aria-selected", !op);
-  document.getElementById("bar-it").textContent = op ? "Ver itinerario" : "Ver opciones";
-  if (!op) renderIt();
+  const ca = which === "ca";
+  document.getElementById("catalogo").hidden = !ca;
+  document.getElementById("itinerario").hidden = ca;
+  document.getElementById("tab-ca").setAttribute("aria-selected", ca);
+  document.getElementById("tab-it").setAttribute("aria-selected", !ca);
+  document.getElementById("bar-it").textContent = ca ? "Itinerario" : "Actividades";
+  if (ca) renderCards(); else renderIt();
   window.scrollTo({ top: 0 });
 }
-document.getElementById("tab-op").onclick = () => show("op");
+document.getElementById("tab-ca").onclick = () => show("ca");
 document.getElementById("tab-it").onclick = () => show("it");
-document.getElementById("bar-it").onclick = () => show(document.getElementById("opciones").hidden ? "op" : "it");
+document.getElementById("bar-it").onclick = () => show(document.getElementById("catalogo").hidden ? "ca" : "it");
 document.getElementById("bar-share").onclick = doShare;
-
+function renderHead(){
+  document.getElementById("who").innerHTML = ["M", "C"].map(fm => `<span>${esc(FAM[fm].name)}: ${esc(FAM[fm].label)}</span>`).join("");
+}
 function renderFoot(){
   const f = T.foot || {};
   document.getElementById("foot").innerHTML = `<h4>Cómo leer esto</h4><ul>${(f.notes || []).map(n => `<li>${esc(n)}</li>`).join("")}</ul>
@@ -474,7 +541,7 @@ function renderFoot(){
 }
 
 load();
-renderFilters(); renderDays(); renderDaybar(); renderBar(); renderFoot();
+renderHead(); renderFilters(); renderCards(); renderBar(); renderFoot();
 if (shared) show("it");
 })();
 </script>
