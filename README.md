@@ -1,4 +1,4 @@
-# Itinerario invierno North Vancouver · 29 dic 2026 – 10 ene 2027
+# Fin de año Martínez-Chinchilla · North Vancouver, 29 dic 2026 – 10 ene 2027
 
 Página para elegir actividades por día (con ✔), ver el itinerario armado con horarios, traslados desde Deep Cove y presupuesto, y compartirlo por link, WhatsApp o calendario (.ics).
 
