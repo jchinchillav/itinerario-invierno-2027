@@ -121,12 +121,22 @@ footer.bar .tot b{display:block;color:var(--ink);font-size:16px}
 .foot{padding:20px 14px 30px;color:var(--muted);font-size:12.5px}
 .foot h4{margin:14px 0 4px;color:var(--ink);font-size:13.5px}
 .foot ul{margin:4px 0;padding-left:18px}
+.syncinfo{margin-top:10px;font-size:12.5px;display:flex;align-items:center;gap:6px;opacity:.95}
+.syncinfo .dot{width:9px;height:9px;border-radius:50%;background:#5fe08a;box-shadow:0 0 0 3px rgba(95,224,138,.25);flex:0 0 auto}
+.syncinfo.err .dot{background:#ffb74d;box-shadow:0 0 0 3px rgba(255,183,77,.25)}
+.syncinfo.wait .dot{background:#cfd8e3;box-shadow:0 0 0 3px rgba(207,216,227,.25)}
+.merge{background:#fff8e1;border:1px solid #f0c58a;color:#5b3a00;border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 12px 0}
+.merge .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.merge button{appearance:none;border:1px solid #d9a35a;background:#fff;border-radius:8px;padding:7px 10px;font:600 13px/1.2 inherit;cursor:pointer;color:#5b3a00}
+.merge button.go{background:#b25e00;border-color:#b25e00;color:#fff}
+#itinerario .merge{margin:0 0 12px}
+.tag.clash{background:var(--red-soft);color:var(--red);font-weight:700}
 .shared-banner{background:var(--green-soft);color:var(--green);border:1px solid #b9dfc5;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:10px}
 .empty{color:var(--muted);font-size:14px;padding:6px 2px 10px}
 [hidden]{display:none!important}
 @media (min-width:700px){ .hero h1{font-size:28px} .hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center} .collage{margin:0 auto} }
 @media print{
-  nav.tabs,footer.bar,#catalogo,.actions,.viewseg,.it .linkbtn,#toast,.shared-banner,.daynote{display:none!important}
+  nav.tabs,footer.bar,#catalogo,.actions,.viewseg,.it .linkbtn,#toast,.shared-banner,.daynote,.syncinfo,.merge{display:none!important}
   #itinerario{display:block!important;padding:0}
   body{background:#fff;padding:0}
   header.hero{background:none;color:#000;padding:0 0 8px}
@@ -142,6 +152,7 @@ footer.bar .tot b{display:block;color:var(--ink);font-size:16px}
       <h1>❄️ Fin de año <span class="nm">Martínez-Chinchilla</span></h1>
       <p>North Vancouver · Mar 29 dic 2026 → Dom 10 ene 2027. Elige actividades y fechas; el itinerario y el presupuesto por familia se arman solos.</p>
       <div class="who" id="who"></div>
+      <div class="syncinfo" id="syncinfo" hidden></div>
     </div>
     <div class="collage">
       <figure class="ph ph1"><img src="img/fam-nieve.webp" width="1000" height="750" alt="Las dos familias juntas en la nieve" decoding="async"></figure>
@@ -157,8 +168,9 @@ footer.bar .tot b{display:block;color:var(--ink);font-size:16px}
 
 <div class="wrap">
   <div id="catalogo" role="tabpanel" aria-labelledby="tab-ca">
+    <div id="mergebox"></div>
     <div class="filters" id="filters"></div>
-    <div class="legend">Toca <b>Agregar</b>, elige quién va y la fecha. Solo aparecen los días libres para esa familia; si una franja (mañana, tarde o noche) ya está ocupada, ese día se bloquea. Todo se guarda en este celular.</div>
+    <div class="legend">Toca <b>Agregar</b>, elige quién va y la fecha. Solo aparecen los días libres para esa familia; si una franja (mañana, tarde o noche) ya está ocupada, ese día se bloquea. <span id="legend-save">Todo se guarda en este celular.</span></div>
     <div id="cards"></div>
   </div>
   <div id="itinerario" role="tabpanel" aria-labelledby="tab-it" hidden></div>
@@ -187,35 +199,202 @@ const CH_EVENING_FROM = 15 * 60 + 30;
 const SLOTS = [["mañana", 360, 720], ["tarde", 720, 1020], ["noche", 1020, 1620]];
 const DOW = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
 const MON = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-const LS = "itin-nv-2027-v2";
+const LS = "itin-nv-2027-v2";            // plan guardado solo en este celular
+const LS_KEY = "itin-nv-2027-key";       // clave del plan compartido (viene en el link #k=…)
+const LS_LIVE = "itin-nv-2027-live";     // copia local del plan compartido (para abrir rápido y sin señal)
+const API = "https://cytopyytymxjwvfhosvg.supabase.co/functions/v1/viaje";
+const POLL_MS = 8000;
 const ORIGIN = "Deep Cove, North Vancouver, BC";
 const CAT_ORDER = ["Fin de año","Ski / Nieve","Deportes","Shows","Solo adultos","Luces","Patinaje","Museos","Experiencias","Excursión"];
 
 /* ---------- state ---------- */
-let state = { items: [], ua: {}, seq: 1 };
+let state = { items: [], ua: {} };
 let ui = { cat: "all", ok7: false, conf: false, open: null, pick: {}, view: "A" };
-let shared = false;
-function validItem(it){ const o = BYK[it.k]; return o && DAYS[it.d] && o.days.includes(DAYS[it.d].d) && ["M","C","A"].includes(it.f); }
-function load(){
-  const q = new URLSearchParams(location.search);
-  if (q.has("i")) {
-    shared = true;
-    state.items = (q.get("i") || "").split("_").filter(Boolean).map((x, n) => { const [k, d, s, f] = x.split("."); return { id: n + 1, k, d: +d, s: +s || 0, f }; }).filter(validItem);
-    state.seq = state.items.length + 1;
-    (q.get("ua") || "").split("_").filter(Boolean).forEach(x => { const [k, v] = x.split("."); if (BYK[k]) state.ua[k] = Math.max(0, +v || 0); });
-    if (["A","M","C"].includes(q.get("view"))) ui.view = q.get("view");
-    save(); return;
-  }
-  try { const s = JSON.parse(localStorage.getItem(LS) || "null"); if (s && Array.isArray(s.items)) { state.items = s.items.filter(validItem); state.ua = s.ua || {}; state.seq = s.seq || (state.items.length + 1); } } catch(e) {}
+let shared = false;          // abierto desde un link viejo con la copia fija (?i=…)
+let mode = "local";          // local | live | snap
+let KEY = null;
+let pendingLocal = null;     // plan que estaba solo en este celular antes de usar el plan compartido
+const sync = { busy: false, inflight: 0, gen: 0, last: 0, err: null, uaT: {}, ready: false };
+function validItem(it){ const o = BYK[it.k]; return !!(o && DAYS[it.d] && o.days.includes(DAYS[it.d].d) && ["M","C","A"].includes(it.f)); }
+function uid(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const h = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+  return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
 }
-function save(){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {} }
+function normItems(arr){ return (arr || []).map(x => ({ id: String(x.id), k: x.k, d: +x.d, s: +x.s || 0, f: x.f })).filter(validItem); }
+function readLS(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e) { return null; } }
+function load(){
+  const hk = (location.hash.match(/[#&]k=([A-Za-z0-9_-]{20,64})/) || [])[1];
+  if (hk) { KEY = hk; try { localStorage.setItem(LS_KEY, hk); } catch(e) {} }
+  else { try { KEY = localStorage.getItem(LS_KEY); } catch(e) {} }
+  const q = new URLSearchParams(location.search);
+  if (["A","M","C"].includes(q.get("view"))) ui.view = q.get("view");
+  if (q.has("i")) {
+    shared = true; mode = "snap";
+    state.items = normItems((q.get("i") || "").split("_").filter(Boolean).map((x, n) => { const [k, d, s, f] = x.split("."); return { id: "s" + (n + 1), k, d, s, f }; }));
+    (q.get("ua") || "").split("_").filter(Boolean).forEach(x => { const [k, v] = x.split("."); if (BYK[k]) state.ua[k] = Math.max(0, +v || 0); });
+    if (!KEY) save();
+    return;
+  }
+  const loc = readLS(LS);
+  if (KEY) {
+    mode = "live";
+    const c = readLS(LS_LIVE);
+    if (c && c.key === KEY) { state.items = normItems(c.items); state.ua = c.ua || {}; }
+    if (loc && Array.isArray(loc.items) && normItems(loc.items).length) pendingLocal = { items: normItems(loc.items), ua: loc.ua || {} };
+    return;
+  }
+  if (loc && Array.isArray(loc.items)) { state.items = normItems(loc.items); state.ua = loc.ua || {}; }
+}
+function save(){
+  try {
+    if (mode === "live") localStorage.setItem(LS_LIVE, JSON.stringify({ key: KEY, items: state.items, ua: state.ua }));
+    else if (mode === "local" || (mode === "snap" && !KEY)) localStorage.setItem(LS, JSON.stringify({ items: state.items, ua: state.ua }));
+  } catch(e) {}
+}
+function baseUrl(){ return location.origin + location.pathname; }
+function liveUrl(view){ return baseUrl() + (view && view !== "A" ? "?view=" + view : "") + "#k=" + KEY; }
 function shareUrl(view){
-  const base = location.origin + location.pathname;
+  if (mode === "live") return liveUrl(view);
   const i = state.items.map(it => [it.k, it.d, it.s, it.f].join(".")).join("_");
   const ua = Object.entries(state.ua).filter(([k, v]) => BYK[k] && v >= 0).map(([k, v]) => k + "." + v).join("_");
-  return base + "?i=" + i + (ua ? "&ua=" + ua : "") + (view && view !== "A" ? "&view=" + view : "");
+  return baseUrl() + "?i=" + i + (ua ? "&ua=" + ua : "") + (view && view !== "A" ? "&view=" + view : "");
 }
-function syncUrl(){ if (shared) history.replaceState(null, "", shareUrl(ui.view)); }
+function syncUrl(){
+  if (mode === "snap") history.replaceState(null, "", shareUrl(ui.view));
+  else if (mode === "live") history.replaceState(null, "", liveUrl(ui.view));
+}
+
+/* ---------- plan compartido (en vivo) ---------- */
+async function api(body){
+  // text/plain evita la consulta previa de CORS; la función lee el JSON igual
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "text/plain;charset=UTF-8" }, body: JSON.stringify(Object.assign({ key: KEY }, body)), cache: "no-store" });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || ("Error " + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+function sig(){ return JSON.stringify([state.items.map(i => [i.id, i.k, i.d, i.s, i.f]), Object.entries(state.ua).filter(([k, v]) => v > 0).sort()]); }
+function applyRemote(j){
+  const before = sig(), prevItems = state.items, prevUa = state.ua;
+  state.items = normItems(j.items);
+  const ua = Object.assign({}, j.ua || {});
+  Object.keys(sync.uaT).forEach(k => { if (prevUa[k] != null) ua[k] = prevUa[k]; }); // no pisar un monto que se está escribiendo
+  state.ua = ua;
+  save(); sync.last = Date.now(); sync.err = null;
+  if (before === sig()) return null;
+  const ids = new Set(prevItems.map(x => x.id)), now = new Set(state.items.map(x => x.id));
+  const added = state.items.filter(x => !ids.has(x.id)), removed = prevItems.filter(x => !now.has(x.id));
+  const ks = new Set(added.concat(removed).map(x => x.k));
+  Object.keys(Object.assign({}, prevUa, state.ua)).forEach(k => { if ((prevUa[k] || 0) !== (state.ua[k] || 0)) ks.add(k); });
+  return { added: added.length, removed: removed.length, ks };
+}
+function afterChange(ch, fromOthers){
+  if (!ch) return;
+  if (!document.getElementById("catalogo").hidden) {
+    const focused = document.activeElement && document.activeElement.matches && document.activeElement.matches("[data-ua]") ? document.activeElement.dataset.ua : null;
+    const ks = new Set(ch.ks); if (ui.open) ks.add(ui.open);
+    ks.forEach(k => { if (k !== focused) rerenderCard(k); });
+  } else renderIt();
+  renderBar();
+  if (fromOthers) {
+    const p = [];
+    if (ch.added) p.push("+" + ch.added + (ch.added > 1 ? " actividades" : " actividad"));
+    if (ch.removed) p.push("−" + ch.removed + (ch.removed > 1 ? " actividades" : " actividad"));
+    toast("Plan actualizado" + (p.length ? ": " + p.join(", ") : ""));
+  }
+}
+async function refresh(){
+  if (mode !== "live" || sync.busy || sync.inflight) return;
+  sync.busy = true; const g = sync.gen;
+  try {
+    const j = await api({ op: "get" });
+    const first = !sync.ready;
+    if (g === sync.gen && !sync.inflight) afterChange(applyRemote(j), !first);
+    else sync.last = Date.now();
+    sync.ready = true;
+    if (first) renderMerge();
+  } catch(e) { sync.err = e.status === 404 || e.status === 400 ? "El link del plan compartido no es válido." : "Sin conexión: reintentando…"; }
+  finally { sync.busy = false; renderSync(); }
+}
+async function mutate(body, undo, okMsg){
+  if (mode !== "live") return;
+  sync.inflight++; const g = ++sync.gen;
+  try {
+    const j = await api(body);
+    if (g === sync.gen) afterChange(applyRemote(j), false); else sync.last = Date.now();
+    if (!sync.ready) { sync.ready = true; renderMerge(); }
+    if (okMsg) toast(okMsg);
+  } catch(e) {
+    if (undo) { undo(); save(); afterChange({ added: 0, removed: 0, ks: new Set(body.k ? [body.k] : (body.items || []).map(x => x.k).concat(body.kk || [])) }, false); renderBar(); }
+    sync.err = "No se pudo guardar: " + (e.status ? e.message : "sin conexión") + ".";
+    toast(sync.err + " Inténtalo otra vez.");
+  } finally { sync.inflight--; renderSync(); }
+}
+function renderSync(){
+  const el = document.getElementById("syncinfo"), lg = document.getElementById("legend-save");
+  if (mode !== "live") {
+    el.hidden = true;
+    lg.textContent = mode === "snap" ? "Esta es una copia fija: lo que cambies se queda en este celular." : "Todo se guarda en este celular.";
+    return;
+  }
+  el.hidden = false;
+  el.classList.toggle("err", !!sync.err);
+  const t = sync.last ? new Date(sync.last).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit", second: "2-digit" }) : "";
+  el.classList.toggle("wait", !sync.ready && !sync.err);
+  el.innerHTML = `<span class="dot"></span><span>${sync.err ? esc(sync.err) : !sync.ready ? "Conectando con el plan compartido…" : "Plan compartido en vivo: lo que cualquiera agregue o quite aparece aquí en segundos." + (t ? " · " + esc(t) : "")}</span>`;
+  lg.textContent = "Los cambios se ven en los celulares de todos.";
+}
+const itKey = it => [it.k, it.d, it.s, it.f].join(".");
+function pendingFresh(){
+  if (!pendingLocal) return { items: [], ua: [] };
+  const have = new Set(state.items.map(itKey));
+  return { items: pendingLocal.items.filter(it => BYK[it.k] && DAYS[it.d] && !have.has(itKey(it))),
+           ua: Object.entries(pendingLocal.ua || {}).filter(([k, v]) => BYK[k] && v > 0 && !(state.ua[k] > 0)) };
+}
+function mergeHtml(){
+  if (mode === "live" && pendingLocal && sync.ready) {
+    const n = pendingFresh().items.length;
+    return `<div class="merge"><b>Tienes ${n} ${n > 1 ? "actividades guardadas" : "actividad guardada"} solo en este celular</b> (de antes del plan compartido). ¿Las agrego al plan de todos? Las que choquen de horario con algo ya elegido no se agregan.
+      <div class="btns"><button class="go" data-merge="up">Agregarlas al plan compartido</button><button data-merge="drop">Descartarlas</button></div></div>`;
+  }
+  if (mode === "snap" && KEY) return `<div class="merge"><b>Este es un link viejo con una copia fija del plan.</b> El plan compartido de todos está en el link en vivo.<div class="btns"><button class="go" data-merge="live">Ver el plan en vivo</button></div></div>`;
+  return "";
+}
+function renderMerge(){
+  if (mode === "live" && pendingLocal && sync.ready) {
+    const f = pendingFresh();
+    if (!f.items.length) { // nada nuevo que subir: lo de este celular ya está en el plan compartido
+      if (f.ua.length) f.ua.forEach(([k, v]) => { state.ua[k] = v; mutate({ op: "ua", k, v }, null); });
+      try { localStorage.removeItem(LS); } catch(e) {}
+      pendingLocal = null;
+    }
+  }
+  document.getElementById("mergebox").innerHTML = mergeHtml();
+}
+function doMerge(act){
+  if (act === "live") { location.href = liveUrl(ui.view); return; }
+  if (act === "drop") { try { localStorage.removeItem(LS); } catch(e) {} pendingLocal = null; renderMerge(); if (!document.getElementById("itinerario").hidden) renderIt(); toast("Listo: se descartó la copia de este celular"); return; }
+  if (act !== "up" || !pendingLocal || !sync.ready) return;
+  const add = [], dup = new Set(state.items.map(itKey)); let skip = 0;
+  pendingLocal.items.forEach(it => {
+    const key = itKey(it);
+    if (!BYK[it.k] || !DAYS[it.d] || dup.has(key)) return;
+    const o = BYK[it.k], r = check(o, DAYS[it.d].d, it.s, it.f, occupancy());
+    if (!r.ok) { skip++; return; }
+    const nit = { id: uid(), k: it.k, d: it.d, s: it.s, f: it.f };
+    state.items.push(nit); add.push(nit); dup.add(key);
+  });
+  const uaUp = pendingFresh().ua;
+  try { localStorage.removeItem(LS); } catch(e) {}
+  pendingLocal = null; renderMerge(); save();
+  afterChange({ added: add.length, removed: 0, ks: new Set(add.map(x => x.k)) }, false);
+  const msg = "Se agregaron " + add.length + (skip ? " · " + skip + " no cabían por choque de horario" : "");
+  if (add.length) mutate({ op: "add", items: add }, () => { const ids = new Set(add.map(x => x.id)); state.items = state.items.filter(x => !ids.has(x.id)); }, msg);
+  else toast(msg);
+  uaUp.forEach(([k, v]) => { state.ua[k] = v; mutate({ op: "ua", k, v }, null); });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-merge]"); if (b) doMerge(b.dataset.merge); });
 
 /* ---------- helpers ---------- */
 function dt(iso){ const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); }
@@ -401,29 +580,52 @@ document.getElementById("cards").addEventListener("click", e => {
     const [k, d, s] = ad.dataset.add.split("|"); const o = BYK[k];
     const f = ui.pick[k] || o.defFam || "A";
     const r = check(o, DAYS[+d].d, +s, f, occupancy()); if (!r.ok) { toast("Ese horario ya no está libre"); rerenderCard(k); return; }
-    state.items.push({ id: state.seq++, k, d: +d, s: +s, f });
+    const nit = { id: uid(), k, d: +d, s: +s, f };
+    state.items.push(nit);
     save(); syncUrl(); ui.open = null; rerenderCard(k); renderBar();
-    toast("Agregado: " + dayLabel(DAYS[+d].d, true) + " · " + famLabel(f)); return;
+    toast("Agregado: " + dayLabel(DAYS[+d].d, true) + " · " + famLabel(f));
+    mutate({ op: "add", items: [nit] }, () => { state.items = state.items.filter(x => x.id !== nit.id); });
+    return;
   }
   const rm = t.closest("[data-rm]");
-  if (rm) { removeItem(+rm.dataset.rm); return; }
+  if (rm) { removeItem(rm.dataset.rm); return; }
 });
 document.getElementById("cards").addEventListener("input", e => {
   const inp = e.target.closest("[data-ua]"); if (!inp) return;
   const k = inp.dataset.ua, o = BYK[k];
+  const prev = state.ua[k] || 0;
   state.ua[k] = Math.max(0, Math.round(+inp.value || 0)); save(); syncUrl(); renderBar();
   const el = document.getElementById("c-" + k);
   if (el) { el.querySelector(".cost").innerHTML = costInner(o); el.querySelector(".uahint").textContent = uaHint(o); }
+  if (mode === "live") {
+    if (!(k in sync.uaT)) sync.uaT[k] = { prev, t: 0 };
+    clearTimeout(sync.uaT[k].t);
+    sync.uaT[k].t = setTimeout(() => { const p = sync.uaT[k].prev; delete sync.uaT[k]; mutate({ op: "ua", k, v: state.ua[k] || 0 }, () => { state.ua[k] = p; }); }, 700);
+    sync.gen++;
+  }
 });
 function removeItem(id){
-  const it = state.items.find(x => x.id === id); if (!it) return;
+  id = String(id);
+  const idx = state.items.findIndex(x => x.id === id); if (idx < 0) return;
+  const it = state.items[idx];
   state.items = state.items.filter(x => x.id !== id); save(); syncUrl();
   toast("Cancelado: " + BYK[it.k].t);
   if (!document.getElementById("catalogo").hidden) renderCards(); else renderIt();
   renderBar();
+  mutate({ op: "del", id }, () => { if (!state.items.some(x => x.id === id)) state.items.splice(Math.min(idx, state.items.length), 0, it); });
 }
 
 /* ---------- itinerary ---------- */
+function clashes(){ // por si dos personas agregan al mismo tiempo algo que choca
+  const seen = {}, bad = new Set();
+  state.items.forEach(it => {
+    const o = BYK[it.k], iso = DAYS[it.d].d, sl = slotsOf(toMin(optOf(o, iso, it.s)[1]), o.dur);
+    spanDays(o, iso).forEach(dd => famsOf(it.f).forEach(fm => sl.forEach(x => {
+      const key = fm + dd + x; if (seen[key] && seen[key] !== it.id) { bad.add(seen[key]); bad.add(it.id); } else seen[key] = it.id;
+    })));
+  });
+  return bad;
+}
 function byDay(view){
   const by = DAYS.map(() => []);
   itemsFor(view).forEach(it => { const o = BYK[it.k], iso = DAYS[it.d].d;
@@ -434,7 +636,10 @@ function byDay(view){
 function renderIt(){
   const view = ui.view, t = totals(view), by = byDay(view);
   const h = [];
-  if (shared) h.push(`<div class="shared-banner">Estás viendo un itinerario compartido. Si agregas o quitas algo, el cambio se guarda solo en tu celular.</div>`);
+  const mh = mergeHtml();
+  if (mh) h.push(mh);
+  else if (shared) h.push(`<div class="shared-banner">Estás viendo un itinerario compartido. Si agregas o quitas algo, el cambio se guarda solo en tu celular.</div>`);
+  const clash = clashes();
   const rows = [];
   const fams = view === "A" ? ["M", "C"] : [view];
   fams.forEach(fm => rows.push(`<tr><td><span class="fb ${fm}">${esc(FAM[fm].name)}</span></td><td>${itemsFor(fm).length}</td><td>${money(t.t[fm].sum)}${t.t[fm].unk ? "+" : ""}</td></tr>`));
@@ -464,6 +669,7 @@ function renderIt(){
       const price = e.cont ? "incluido en el paquete" : Object.entries(c).filter(([fm]) => fams.includes(fm)).map(([fm, v]) => FAM[fm].name + " " + fmtCost(v)).join(" · ");
       h.push(`<div class="it f${e.it.f}"><div class="h"><div class="t"><span class="fb ${e.it.f}">${esc(e.it.f === "A" ? "Ambas" : FAM[e.it.f].name)}</span>${esc(o.t)}${e.cont ? " <small style='color:var(--muted);font-weight:500'>(continúa)</small>" : ""}</div><div class="when">${fmtTime(s)}–${fmtTime(end)}</div></div>
         <div class="m">${esc(o.venue)} · salir de Deep Cove ≈${fmtTime(leave)} (🚗 ${o.drive} min) · <a href="${route(o)}" target="_blank" rel="noopener">Ruta</a></div>
+        ${clash.has(e.it.id) ? `<div class="m"><span class="tag clash">⚠ Choca de horario con otra actividad de la misma familia: cancelen una</span></div>` : ""}
         <div class="m">${esc(price)}${o.book && o.book !== "No" && !e.cont ? " · Reserva " + esc(o.book.toLowerCase()) : ""}${o.status !== "ok" ? " · <b style='color:var(--amber)'>por confirmar</b>" : ""}${o.src ? ` · <a href="${esc(o.src)}" target="_blank" rel="noopener">Fuente</a>` : ""}</div>
         ${e.cont ? "" : `<button class="linkbtn" data-rm="${e.it.id}">Cancelar</button>`}</div>`);
     });
@@ -473,7 +679,7 @@ function renderIt(){
 }
 document.getElementById("itinerario").addEventListener("click", e => {
   const v = e.target.closest("[data-view]"); if (v) { ui.view = v.dataset.view; syncUrl(); renderIt(); renderBar(); return; }
-  const rm = e.target.closest("[data-rm]"); if (rm) { removeItem(+rm.dataset.rm); return; }
+  const rm = e.target.closest("[data-rm]"); if (rm) { removeItem(rm.dataset.rm); return; }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act;
   if (a === "share") doShare();
@@ -506,7 +712,7 @@ function fallbackCopy(txt, msg){
   ta.remove();
 }
 function doShare(){
-  if (!state.items.length) { toast("Agrega al menos una actividad primero"); return; }
+  if (mode !== "live" && !state.items.length) { toast("Agrega al menos una actividad primero"); return; }
   const url = shareUrl(ui.view);
   if (navigator.share) navigator.share({ title: "Fin de año Martínez-Chinchilla", text: "Itinerario 29 dic – 10 ene", url }).catch(() => {});
   else copyText(url, "Link copiado: mándalo por WhatsApp");
@@ -563,8 +769,16 @@ function renderFoot(){
 }
 
 load();
-renderHead(); renderFilters(); renderCards(); renderBar(); renderFoot();
+renderHead(); renderFilters(); renderMerge(); renderCards(); renderBar(); renderFoot(); renderSync();
 if (shared) show("it");
+if (mode === "live") {
+  refresh();
+  setInterval(() => { if (document.visibilityState === "visible") refresh(); }, POLL_MS);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+  window.addEventListener("focus", refresh);
+  window.addEventListener("online", refresh);
+}
+window.addEventListener("hashchange", () => { const hk = (location.hash.match(/[#&]k=([A-Za-z0-9_-]{20,64})/) || [])[1]; if (hk && hk !== KEY) location.reload(); });
 })();
 </script>
 </body>
