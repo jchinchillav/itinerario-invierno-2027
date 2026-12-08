@@ -203,6 +203,9 @@ const LS = "itin-nv-2027-v2";            // plan guardado solo en este celular
 const LS_KEY = "itin-nv-2027-key";       // clave del plan compartido (viene en el link #k=…)
 const LS_LIVE = "itin-nv-2027-live";     // copia local del plan compartido (para abrir rápido y sin señal)
 const API = "https://cytopyytymxjwvfhosvg.supabase.co/functions/v1/viaje";
+// Plan compartido de las dos familias: la URL normal (sin #k=…) y los links viejos entran directo aquí.
+// Quien tenga la dirección de la página puede editar el plan (decisión de Jorge, 8-dic-2026).
+const DEFAULT_KEY = "xyG-czw5oiNwCztAbPnl36p3";
 const POLL_MS = 8000;
 const ORIGIN = "Deep Cove, North Vancouver, BC";
 const CAT_ORDER = ["Fin de año","Ski / Nieve","Deportes","Shows","Solo adultos","Luces","Patinaje","Museos","Experiencias","Excursión"];
@@ -210,11 +213,11 @@ const CAT_ORDER = ["Fin de año","Ski / Nieve","Deportes","Shows","Solo adultos"
 /* ---------- state ---------- */
 let state = { items: [], ua: {} };
 let ui = { cat: "all", ok7: false, conf: false, open: null, pick: {}, view: "A" };
-let shared = false;          // abierto desde un link viejo con la copia fija (?i=…)
+let shared = false;          // abierto desde un link viejo de "Compartir" (?i=…)
 let mode = "local";          // local | live | snap
 let KEY = null;
 let pendingLocal = null;     // plan que estaba solo en este celular antes de usar el plan compartido
-const sync = { busy: false, inflight: 0, gen: 0, last: 0, err: null, uaT: {}, ready: false };
+const sync = { busy: false, inflight: 0, gen: 0, last: 0, err: null, uaT: {}, ready: false, overlap: false, again: false };
 function validItem(it){ const o = BYK[it.k]; return !!(o && DAYS[it.d] && o.days.includes(DAYS[it.d].d) && ["M","C","A"].includes(it.f)); }
 function uid(){
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -228,21 +231,28 @@ function load(){
   const hk = (location.hash.match(/[#&]k=([A-Za-z0-9_-]{20,64})/) || [])[1];
   if (hk) { KEY = hk; try { localStorage.setItem(LS_KEY, hk); } catch(e) {} }
   else { try { KEY = localStorage.getItem(LS_KEY); } catch(e) {} }
+  if (!KEY) KEY = DEFAULT_KEY;
   const q = new URLSearchParams(location.search);
   if (["A","M","C"].includes(q.get("view"))) ui.view = q.get("view");
+  let link = null;
   if (q.has("i")) {
-    shared = true; mode = "snap";
-    state.items = normItems((q.get("i") || "").split("_").filter(Boolean).map((x, n) => { const [k, d, s, f] = x.split("."); return { id: "s" + (n + 1), k, d, s, f }; }));
-    (q.get("ua") || "").split("_").filter(Boolean).forEach(x => { const [k, v] = x.split("."); if (BYK[k]) state.ua[k] = Math.max(0, +v || 0); });
-    if (!KEY) save();
-    return;
+    shared = true;
+    link = { items: normItems((q.get("i") || "").split("_").filter(Boolean).map((x, n) => { const [k, d, s, f] = x.split("."); return { id: "s" + (n + 1), k, d, s, f }; })), ua: {} };
+    (q.get("ua") || "").split("_").filter(Boolean).forEach(x => { const [k, v] = x.split("."); if (BYK[k]) link.ua[k] = Math.max(0, +v || 0); });
+    if (!KEY) { mode = "snap"; state = link; save(); return; }
   }
   const loc = readLS(LS);
   if (KEY) {
     mode = "live";
     const c = readLS(LS_LIVE);
     if (c && c.key === KEY) { state.items = normItems(c.items); state.ua = c.ua || {}; }
-    if (loc && Array.isArray(loc.items) && normItems(loc.items).length) pendingLocal = { items: normItems(loc.items), ua: loc.ua || {} };
+    // lo que traiga un link viejo o un plan guardado solo en este celular se ofrece para el plan compartido
+    const phone = loc && Array.isArray(loc.items) ? normItems(loc.items) : [];
+    if (phone.length || (link && link.items.length)) {
+      const seen = new Set(), items = [];
+      phone.concat(link ? link.items : []).forEach(it => { const kk = [it.k, it.d, it.s, it.f].join("."); if (!seen.has(kk)) { seen.add(kk); items.push(it); } });
+      pendingLocal = { items, ua: Object.assign({}, phone.length ? loc.ua : {}, link ? link.ua : {}), phone: phone.length > 0, link: !!(link && link.items.length) };
+    }
     return;
   }
   if (loc && Array.isArray(loc.items)) { state.items = normItems(loc.items); state.ua = loc.ua || {}; }
@@ -254,7 +264,7 @@ function save(){
   } catch(e) {}
 }
 function baseUrl(){ return location.origin + location.pathname; }
-function liveUrl(view){ return baseUrl() + (view && view !== "A" ? "?view=" + view : "") + "#k=" + KEY; }
+function liveUrl(view){ return baseUrl() + (view && view !== "A" ? "?view=" + view : "") + (KEY === DEFAULT_KEY ? "" : "#k=" + KEY); }
 function shareUrl(view){
   if (mode === "live") return liveUrl(view);
   const i = state.items.map(it => [it.k, it.d, it.s, it.f].join(".")).join("_");
@@ -263,7 +273,7 @@ function shareUrl(view){
 }
 function syncUrl(){
   if (mode === "snap") history.replaceState(null, "", shareUrl(ui.view));
-  else if (mode === "live") history.replaceState(null, "", liveUrl(ui.view));
+  else if (mode === "live" && !(pendingLocal && pendingLocal.link)) history.replaceState(null, "", liveUrl(ui.view)); // el ?i= se queda hasta que decidan
 }
 
 /* ---------- plan compartido (en vivo) ---------- */
@@ -274,7 +284,7 @@ async function api(body){
   if (!r.ok) { const e = new Error(j.error || ("Error " + r.status)); e.status = r.status; throw e; }
   return j;
 }
-function sig(){ return JSON.stringify([state.items.map(i => [i.id, i.k, i.d, i.s, i.f]), Object.entries(state.ua).filter(([k, v]) => v > 0).sort()]); }
+function sig(){ return JSON.stringify([state.items.map(i => [i.id, i.k, i.d, i.s, i.f].join("|")).sort(), Object.entries(state.ua).filter(([k, v]) => v > 0).sort()]); } // sin importar el orden
 function applyRemote(j){
   const before = sig(), prevItems = state.items, prevUa = state.ua;
   state.items = normItems(j.items);
@@ -297,7 +307,7 @@ function afterChange(ch, fromOthers){
     ks.forEach(k => { if (k !== focused) rerenderCard(k); });
   } else renderIt();
   renderBar();
-  if (fromOthers) {
+  if (fromOthers && (ch.added || ch.removed || ch.ks.size)) {
     const p = [];
     if (ch.added) p.push("+" + ch.added + (ch.added > 1 ? " actividades" : " actividad"));
     if (ch.removed) p.push("−" + ch.removed + (ch.removed > 1 ? " actividades" : " actividad"));
@@ -305,8 +315,9 @@ function afterChange(ch, fromOthers){
   }
 }
 async function refresh(){
-  if (mode !== "live" || sync.busy || sync.inflight) return;
-  sync.busy = true; const g = sync.gen;
+  if (mode !== "live") return;
+  if (sync.busy || sync.inflight) { sync.again = true; return; } // se vuelve a pedir al terminar
+  sync.busy = true; sync.again = false; const g = sync.gen;
   try {
     const j = await api({ op: "get" });
     const first = !sync.ready;
@@ -315,21 +326,26 @@ async function refresh(){
     sync.ready = true;
     if (first) renderMerge();
   } catch(e) { sync.err = e.status === 404 || e.status === 400 ? "El link del plan compartido no es válido." : "Sin conexión: reintentando…"; }
-  finally { sync.busy = false; renderSync(); }
+  finally { sync.busy = false; renderSync(); if (sync.again && !sync.inflight) setTimeout(refresh, 0); }
 }
 async function mutate(body, undo, okMsg){
   if (mode !== "live") return;
+  if (sync.inflight) sync.overlap = true; // cambios encimados: la respuesta de uno puede no traer el otro
   sync.inflight++; const g = ++sync.gen;
   try {
     const j = await api(body);
-    if (g === sync.gen) afterChange(applyRemote(j), false); else sync.last = Date.now();
+    if (sync.inflight === 1 && !sync.overlap && g === sync.gen) afterChange(applyRemote(j), false); else sync.last = Date.now();
     if (!sync.ready) { sync.ready = true; renderMerge(); }
     if (okMsg) toast(okMsg);
   } catch(e) {
     if (undo) { undo(); save(); afterChange({ added: 0, removed: 0, ks: new Set(body.k ? [body.k] : (body.items || []).map(x => x.k).concat(body.kk || [])) }, false); renderBar(); }
     sync.err = "No se pudo guardar: " + (e.status ? e.message : "sin conexión") + ".";
     toast(sync.err + " Inténtalo otra vez.");
-  } finally { sync.inflight--; renderSync(); }
+  } finally {
+    sync.inflight--;
+    if (!sync.inflight && (sync.overlap || sync.again)) { sync.overlap = false; sync.gen++; setTimeout(refresh, 0); } // al terminar todos, se trae el plan completo
+    renderSync();
+  }
 }
 function renderSync(){
   const el = document.getElementById("syncinfo"), lg = document.getElementById("legend-save");
@@ -354,8 +370,11 @@ function pendingFresh(){
 }
 function mergeHtml(){
   if (mode === "live" && pendingLocal && sync.ready) {
-    const n = pendingFresh().items.length;
-    return `<div class="merge"><b>Tienes ${n} ${n > 1 ? "actividades guardadas" : "actividad guardada"} solo en este celular</b> (de antes del plan compartido). ¿Las agrego al plan de todos? Las que choquen de horario con algo ya elegido no se agregan.
+    const n = pendingFresh().items.length, act = n > 1 ? "actividades" : "actividad";
+    const head = pendingLocal.link
+      ? `<b>Este link trae ${n} ${act} que ${n > 1 ? "aún no están" : "aún no está"} en el plan compartido</b>`
+      : `<b>Tienes ${n} ${n > 1 ? "actividades guardadas" : "actividad guardada"} solo en este celular</b> (de antes del plan compartido)`;
+    return `<div class="merge">${head}. ¿Las agrego al plan de todos? Las que choquen de horario con algo ya elegido no se agregan.
       <div class="btns"><button class="go" data-merge="up">Agregarlas al plan compartido</button><button data-merge="drop">Descartarlas</button></div></div>`;
   }
   if (mode === "snap" && KEY) return `<div class="merge"><b>Este es un link viejo con una copia fija del plan.</b> El plan compartido de todos está en el link en vivo.<div class="btns"><button class="go" data-merge="live">Ver el plan en vivo</button></div></div>`;
@@ -367,14 +386,15 @@ function renderMerge(){
     if (!f.items.length) { // nada nuevo que subir: lo de este celular ya está en el plan compartido
       if (f.ua.length) f.ua.forEach(([k, v]) => { state.ua[k] = v; mutate({ op: "ua", k, v }, null); });
       try { localStorage.removeItem(LS); } catch(e) {}
-      pendingLocal = null;
+      pendingLocal = null; syncUrl();
     }
   }
   document.getElementById("mergebox").innerHTML = mergeHtml();
+  if (!document.getElementById("itinerario").hidden) renderIt();
 }
 function doMerge(act){
   if (act === "live") { location.href = liveUrl(ui.view); return; }
-  if (act === "drop") { try { localStorage.removeItem(LS); } catch(e) {} pendingLocal = null; renderMerge(); if (!document.getElementById("itinerario").hidden) renderIt(); toast("Listo: se descartó la copia de este celular"); return; }
+  if (act === "drop") { try { localStorage.removeItem(LS); } catch(e) {} pendingLocal = null; syncUrl(); renderMerge(); toast("Listo: no se agregaron"); return; }
   if (act !== "up" || !pendingLocal || !sync.ready) return;
   const add = [], dup = new Set(state.items.map(itKey)); let skip = 0;
   pendingLocal.items.forEach(it => {
@@ -387,7 +407,7 @@ function doMerge(act){
   });
   const uaUp = pendingFresh().ua;
   try { localStorage.removeItem(LS); } catch(e) {}
-  pendingLocal = null; renderMerge(); save();
+  pendingLocal = null; syncUrl(); renderMerge(); save();
   afterChange({ added: add.length, removed: 0, ks: new Set(add.map(x => x.k)) }, false);
   const msg = "Se agregaron " + add.length + (skip ? " · " + skip + " no cabían por choque de horario" : "");
   if (add.length) mutate({ op: "add", items: add }, () => { const ids = new Set(add.map(x => x.id)); state.items = state.items.filter(x => !ids.has(x.id)); }, msg);
@@ -638,7 +658,7 @@ function renderIt(){
   const h = [];
   const mh = mergeHtml();
   if (mh) h.push(mh);
-  else if (shared) h.push(`<div class="shared-banner">Estás viendo un itinerario compartido. Si agregas o quitas algo, el cambio se guarda solo en tu celular.</div>`);
+  else if (shared && mode !== "live") h.push(`<div class="shared-banner">Estás viendo un itinerario compartido. Si agregas o quitas algo, el cambio se guarda solo en tu celular.</div>`);
   const clash = clashes();
   const rows = [];
   const fams = view === "A" ? ["M", "C"] : [view];
