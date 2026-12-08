@@ -182,8 +182,8 @@ const BYK = Object.fromEntries(OPT.map(o => [o.k, o]));
 const DAYS = T.days;
 const DI = Object.fromEntries(DAYS.map((d, i) => [d.d, i]));
 const FAM = T.families;                       // {M:{name, ages, label}, C:{...}}
-const CH_EVENING = new Set(T.hostEveningOnly); // fechas en que los Chinchilla solo pueden de noche
-const CH_EVENING_FROM = 17 * 60 + 30;
+const CH_EVENING = new Set(T.hostEveningOnly); // fechas en que los Chinchilla solo están libres desde las 3:30 pm
+const CH_EVENING_FROM = 15 * 60 + 30;
 const SLOTS = [["mañana", 360, 720], ["tarde", 720, 1020], ["noche", 1020, 1620]];
 const DOW = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
 const MON = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
@@ -227,7 +227,12 @@ function moneyP(n){ return "$" + (Math.round(n * 100) % 100 ? n.toFixed(2) : Str
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
 function timeOf(o, iso){ return (o.times && o.times[iso]) || o.time; }
 function startOf(o, iso){ return (o.startBy && o.startBy[iso]) || o.start; }
-function optsOf(o, iso){ return (o.opts && o.opts[iso]) || [[timeOf(o, iso), startOf(o, iso)]]; }
+function optsOf(o, iso){
+  if (o.opts && o.opts[iso]) return o.opts[iso];
+  const st = startOf(o, iso);
+  if (o.flex && CH_EVENING.has(iso) && o.flex !== st) return [[fmtTime(toMin(st)), st], [fmtTime(toMin(o.flex)), o.flex]];
+  return [[timeOf(o, iso), st]];
+}
 function optOf(o, iso, s){ const ops = optsOf(o, iso); return ops[s] || ops[0]; }
 function spanDays(o, iso){ return [iso].concat(o.also || []); }
 function slotsOf(startMin, dur){ const e = startMin + Math.round((dur || 2) * 60); return SLOTS.filter(([n, a, b]) => startMin < b && e > a).map(x => x[0]); }
@@ -337,13 +342,13 @@ function panelHtml(o){
   h += `<div class="lbl">Elige fecha${o.opts ? " y función" : ""}</div><div class="dates">${chips.join("")}</div>`;
   if (any && (busy.size || work)) {
     const parts = [...busy.values()].map(c => itemText(c));
-    if (work) parts.push("los Chinchilla solo pueden en la noche del 4 al 8 ene");
+    if (work) parts.push("del 4 al 8 ene los Chinchilla solo pueden desde las 3:30 pm");
     h += `<div class="busy">Tachados: ${esc(parts.join(" · "))}</div>`;
   }
   if (!any) {
     h += `<div class="blocked"><b>No quedan fechas libres para ${esc(famLabel(f))}.</b>`;
     if (busy.size) h += ` Se tiene que cancelar ${busy.size > 1 ? "alguna de estas" : "esta"} para poder ir a esta actividad:` + [...busy.values()].map(c => `<button data-rm="${c.id}">✕ Cancelar ${esc(itemText(c))}</button>`).join("");
-    if (work) h += `<div style="margin-top:6px">Del 4 al 8 ene los Chinchilla solo están disponibles después de las 5:30 pm${f === "A" ? "; prueba con “" + esc(FAM.M.name) + "”" : ""}.</div>`;
+    if (work) h += `<div style="margin-top:6px">Del 4 al 8 ene los Chinchilla solo están disponibles desde las 3:30 pm${f === "A" ? "; prueba con “" + esc(FAM.M.name) + "”" : ""}.</div>`;
     h += `</div>`;
   }
   return h + `</div>`;
