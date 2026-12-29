@@ -134,9 +134,21 @@ footer.bar .tot b{display:block;color:var(--ink);font-size:16px}
 .shared-banner{background:var(--green-soft);color:var(--green);border:1px solid #b9dfc5;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:10px}
 .empty{color:var(--muted);font-size:14px;padding:6px 2px 10px}
 [hidden]{display:none!important}
+.card.custom{border-style:dashed;border-color:var(--teal);margin:12px 12px 0}
+.card.custom .addbtn{margin-top:10px}
+.cform{display:grid;gap:10px;margin-top:10px}
+.cform label,.tedit label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:650;color:var(--muted)}
+.cform input,.cform select,.tedit input,.tedit select{font:16px/1.2 inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%;min-width:0;box-sizing:border-box}
+.cform .two,.tedit .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cform .lbl{font-size:12.5px;font-weight:650;color:var(--muted);margin-bottom:4px}
+.tedit{margin-top:8px;padding:10px;background:#f6f9fa;border-radius:10px;display:grid;gap:10px}
+.tedit .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.it .acts{display:flex;gap:16px;margin-top:6px}
+.tag.adj{background:var(--teal-soft);color:#0b5d64}
+.tag.warn{background:var(--amber-soft);color:var(--amber);white-space:normal}
 @media (min-width:700px){ .hero h1{font-size:28px} .hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center} .collage{margin:0 auto} }
 @media print{
-  nav.tabs,footer.bar,#catalogo,.actions,.viewseg,.it .linkbtn,#toast,.shared-banner,.daynote,.syncinfo,.merge{display:none!important}
+  nav.tabs,footer.bar,#catalogo,.actions,.viewseg,.it .linkbtn,.it .acts,.tedit,#toast,.shared-banner,.daynote,.syncinfo,.merge{display:none!important}
   #itinerario{display:block!important;padding:0}
   body{background:#fff;padding:0}
   header.hero{background:none;color:#000;padding:0 0 8px}
@@ -170,7 +182,8 @@ footer.bar .tot b{display:block;color:var(--ink);font-size:16px}
   <div id="catalogo" role="tabpanel" aria-labelledby="tab-ca">
     <div id="mergebox"></div>
     <div class="filters" id="filters"></div>
-    <div class="legend">Toca <b>Agregar</b>, elige quién va y la fecha. Solo aparecen los días libres para esa familia; si una franja (mañana, tarde o noche) ya está ocupada, ese día se bloquea. <span id="legend-save">Todo se guarda en este celular.</span></div>
+    <div class="legend">Toca <b>Agregar</b>, elige quién va y la fecha. Solo aparecen los horarios libres para esa familia: si a esa hora ya tienen algo (o no da tiempo de llegar), esa opción se bloquea. En el itinerario pueden cambiar la hora de cualquier actividad. <span id="legend-save">Todo se guarda en este celular.</span></div>
+    <div id="custom"></div>
     <div id="cards"></div>
   </div>
   <div id="itinerario" role="tabpanel" aria-labelledby="tab-it" hidden></div>
@@ -196,7 +209,6 @@ const DI = Object.fromEntries(DAYS.map((d, i) => [d.d, i]));
 const FAM = T.families;                       // {M:{name, ages, label}, C:{...}}
 const CH_EVENING = new Set(T.hostEveningOnly); // fechas en que los Chinchilla solo están libres desde las 3:30 pm
 const CH_EVENING_FROM = 15 * 60 + 30;
-const SLOTS = [["mañana", 360, 720], ["tarde", 720, 1020], ["noche", 1020, 1620]];
 const DOW = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
 const MON = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const LS = "itin-nv-2027-v2";            // plan guardado solo en este celular
@@ -208,24 +220,39 @@ const API = "https://cytopyytymxjwvfhosvg.supabase.co/functions/v1/viaje";
 const DEFAULT_KEY = "xyG-czw5oiNwCztAbPnl36p3";
 const POLL_MS = 8000;
 const ORIGIN = "Deep Cove, North Vancouver, BC";
-const CAT_ORDER = ["Fin de año","Ski / Nieve","Deportes","Shows","Solo adultos","Luces","Patinaje","Museos","Experiencias","Excursión"];
+const CAT_ORDER = ["Fin de año","Ski / Nieve","Deportes","Shows","Solo adultos","Luces","Patinaje","Museos","Experiencias","Compras","Excursión"];
 
 /* ---------- state ---------- */
 let state = { items: [], ua: {} };
-let ui = { cat: "all", ok7: false, conf: false, open: null, pick: {}, view: "A" };
+let ui = { cat: "all", ok7: false, conf: false, open: null, pick: {}, view: "A", edit: null, editVals: null, copen: false, cfam: "A" };
 let shared = false;          // abierto desde un link viejo de "Compartir" (?i=…)
 let mode = "local";          // local | live | snap
 let KEY = null;
 let pendingLocal = null;     // plan que estaba solo en este celular antes de usar el plan compartido
 const sync = { busy: false, inflight: 0, gen: 0, last: 0, err: null, uaT: {}, ready: false, overlap: false, again: false };
-function validItem(it){ const o = BYK[it.k]; return !!(o && DAYS[it.d] && o.days.includes(DAYS[it.d].d) && ["M","C","A"].includes(it.f)); }
+const CUSTOM = "x";                       // actividad propia (no está en la lista de sugerencias)
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+function validItem(it){
+  if (!DAYS[it.d] || !["M","C","A"].includes(it.f)) return false;
+  if (it.t != null && !HHMM.test(it.t)) return false;
+  if (it.k === CUSTOM) return typeof it.n === "string" && !!it.n.trim() && it.t != null;
+  const o = BYK[it.k]; return !!(o && o.days.includes(DAYS[it.d].d));
+}
 function uid(){
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
   const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
   const h = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
   return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
 }
-function normItems(arr){ return (arr || []).map(x => ({ id: String(x.id), k: x.k, d: +x.d, s: +x.s || 0, f: x.f })).filter(validItem); }
+function normItems(arr){
+  return (arr || []).map(x => {
+    const it = { id: String(x.id), k: x.k, d: +x.d, s: +x.s || 0, f: x.f };
+    if (x.t) it.t = String(x.t);
+    if (+x.du > 0) it.du = +x.du;
+    if (x.k === CUSTOM) { it.n = String(x.n || ""); if (x.l) it.l = String(x.l); if (x.c != null && x.c !== "" && !isNaN(+x.c)) it.c = Math.round(+x.c); }
+    return it;
+  }).filter(validItem);
+}
 function readLS(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e) { return null; } }
 function load(){
   const hk = (location.hash.match(/[#&]k=([A-Za-z0-9_-]{20,64})/) || [])[1];
@@ -267,7 +294,7 @@ function baseUrl(){ return location.origin + location.pathname; }
 function liveUrl(view){ return baseUrl() + (view && view !== "A" ? "?view=" + view : "") + (KEY === DEFAULT_KEY ? "" : "#k=" + KEY); }
 function shareUrl(view){
   if (mode === "live") return liveUrl(view);
-  const i = state.items.map(it => [it.k, it.d, it.s, it.f].join(".")).join("_");
+  const i = state.items.filter(it => it.k !== CUSTOM).map(it => [it.k, it.d, it.s, it.f].join(".")).join("_");
   const ua = Object.entries(state.ua).filter(([k, v]) => BYK[k] && v >= 0).map(([k, v]) => k + "." + v).join("_");
   return baseUrl() + "?i=" + i + (ua ? "&ua=" + ua : "") + (view && view !== "A" ? "&view=" + view : "");
 }
@@ -284,7 +311,8 @@ async function api(body){
   if (!r.ok) { const e = new Error(j.error || ("Error " + r.status)); e.status = r.status; throw e; }
   return j;
 }
-function sig(){ return JSON.stringify([state.items.map(i => [i.id, i.k, i.d, i.s, i.f].join("|")).sort(), Object.entries(state.ua).filter(([k, v]) => v > 0).sort()]); } // sin importar el orden
+function itSig(i){ return [i.id, i.k, i.d, i.s, i.f, i.t || "", i.du || "", i.n || "", i.l || "", i.c == null ? "" : i.c].join("|"); }
+function sig(){ return JSON.stringify([state.items.map(itSig).sort(), Object.entries(state.ua).filter(([k, v]) => v > 0).sort()]); } // sin importar el orden
 function applyRemote(j){
   const before = sig(), prevItems = state.items, prevUa = state.ua;
   state.items = normItems(j.items);
@@ -296,6 +324,8 @@ function applyRemote(j){
   const ids = new Set(prevItems.map(x => x.id)), now = new Set(state.items.map(x => x.id));
   const added = state.items.filter(x => !ids.has(x.id)), removed = prevItems.filter(x => !now.has(x.id));
   const ks = new Set(added.concat(removed).map(x => x.k));
+  const old = new Map(prevItems.map(x => [x.id, itSig(x)]));
+  state.items.forEach(x => { if (old.has(x.id) && old.get(x.id) !== itSig(x)) ks.add(x.k); }); // hora cambiada por otra persona
   Object.keys(Object.assign({}, prevUa, state.ua)).forEach(k => { if ((prevUa[k] || 0) !== (state.ua[k] || 0)) ks.add(k); });
   return { added: added.length, removed: removed.length, ks };
 }
@@ -305,7 +335,7 @@ function afterChange(ch, fromOthers){
     const focused = document.activeElement && document.activeElement.matches && document.activeElement.matches("[data-ua]") ? document.activeElement.dataset.ua : null;
     const ks = new Set(ch.ks); if (ui.open) ks.add(ui.open);
     ks.forEach(k => { if (k !== focused) rerenderCard(k); });
-  } else renderIt();
+  } else if (editFocused()) ui.stale = true; else renderIt();
   renderBar();
   if (fromOthers && (ch.added || ch.removed || ch.ks.size)) {
     const p = [];
@@ -316,6 +346,7 @@ function afterChange(ch, fromOthers){
 }
 async function refresh(){
   if (mode !== "live") return;
+  if (ui.stale && !editFocused()) { ui.stale = false; if (!document.getElementById("itinerario").hidden) renderIt(); }
   if (sync.busy || sync.inflight) { sync.again = true; return; } // se vuelve a pedir al terminar
   sync.busy = true; sync.again = false; const g = sync.gen;
   try {
@@ -433,8 +464,21 @@ function optsOf(o, iso){
   return [[timeOf(o, iso), st]];
 }
 function optOf(o, iso, s){ const ops = optsOf(o, iso); return ops[s] || ops[0]; }
+function customOpt(it){
+  return { k: CUSTOM, custom: true, t: it.n, cat: "Agregada", days: [DAYS[it.d].d], time: "", start: it.t || "10:00", dur: it.du || 2,
+    venue: it.l || "", addr: it.l || "", drive: null, bands: [[0, 99, 0, "Todos"]],
+    fixedF: it.c != null ? { M: it.c, C: it.c } : null, noCost: it.c == null, status: "ok", book: "No" };
+}
+function OF(it){ return it.k === CUSTOM ? customOpt(it) : BYK[it.k]; }
+function sugStart(it){ return toMin(optOf(OF(it), DAYS[it.d].d, it.s)[1]); }
+function itStart(it){ return it.t ? toMin(it.t) : sugStart(it); }
+function itDur(it){ return it.du || OF(it).dur || 2; }
+function itEnd(it){ return itStart(it) + Math.round(itDur(it) * 60); }
+function hhmm(min){ min = ((min % 1440) + 1440) % 1440; return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0"); }
+function durLabel(h){ const m = Math.round(h * 60), a = Math.floor(m / 60), b = m % 60; return [a ? a + " h" : "", b ? b + " min" : ""].filter(Boolean).join(" "); }
+function durOptions(sel){ const L = []; for (let h = 0.5; h <= 10; h += 0.5) L.push(h); if (!L.includes(+sel)) { L.push(+sel); L.sort((a, b) => a - b); }
+  return L.map(h => `<option value="${h}"${+sel === h ? " selected" : ""}>${durLabel(h)}</option>`).join(""); }
 function spanDays(o, iso){ return [iso].concat(o.also || []); }
-function slotsOf(startMin, dur){ const e = startMin + Math.round((dur || 2) * 60); return SLOTS.filter(([n, a, b]) => startMin < b && e > a).map(x => x[0]); }
 function famsOf(f){ return f === "A" ? ["M", "C"] : [f]; }
 function famLabel(f){ return f === "A" ? "Ambas familias" : FAM[f].name; }
 function route(o){ return "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(ORIGIN) + "&destination=" + encodeURIComponent(o.addr || o.venue) + "&travelmode=driving"; }
@@ -463,7 +507,7 @@ function costFam(o, fm, iso){
   return { sum, unknown, missing, n: ages.length };
 }
 function costItem(it){
-  const o = BYK[it.k], iso = DAYS[it.d].d, r = {};
+  const o = OF(it), iso = DAYS[it.d].d, r = {};
   famsOf(it.f).forEach(fm => { r[fm] = costFam(o, fm, iso); });
   return r;
 }
@@ -485,24 +529,26 @@ function totals(view){
 function itemsFor(view){ return state.items.filter(it => !view || view === "A" || famsOf(it.f).includes(view)); }
 
 /* ---------- availability ---------- */
+// Ocupación por hora real (inicio–fin) de cada actividad, por familia y día
 function occupancy(){
   const occ = { M: {}, C: {} };
   state.items.forEach(it => {
-    const o = BYK[it.k], iso = DAYS[it.d].d, op = optOf(o, iso, it.s), sl = slotsOf(toMin(op[1]), o.dur);
-    spanDays(o, iso).forEach(dd => famsOf(it.f).forEach(fm => { occ[fm][dd] = occ[fm][dd] || {}; sl.forEach(x => { occ[fm][dd][x] = it; }); }));
+    const o = OF(it), iso = DAYS[it.d].d, s = itStart(it), e = itEnd(it);
+    spanDays(o, iso).forEach(dd => famsOf(it.f).forEach(fm => { (occ[fm][dd] = occ[fm][dd] || []).push({ it, s, e }); }));
   });
   return occ;
 }
-function check(o, iso, s, f, occ){
-  const st = toMin(optOf(o, iso, s)[1]), sl = slotsOf(st, o.dur);
+const GAP = 30; // min de traslado entre dos actividades de la misma familia
+function check(o, iso, s, f, occ, st0, du0, skipId){
+  const st = st0 != null ? st0 : toMin(optOf(o, iso, s)[1]), en = st + Math.round((du0 || o.dur || 2) * 60);
   const conf = new Set(); let work = false;
   famsOf(f).forEach(fm => spanDays(o, iso).forEach(dd => {
     if (fm === "C" && CH_EVENING.has(dd) && st < CH_EVENING_FROM) work = true;
-    const m = occ[fm][dd] || {}; sl.forEach(x => { if (m[x]) conf.add(m[x]); });
+    (occ[fm][dd] || []).forEach(x => { if (x.it.id !== skipId && st < x.e + GAP && x.s < en + GAP) conf.add(x.it); });
   }));
   return { ok: !conf.size && !work, conf: [...conf], work };
 }
-function itemText(it){ const o = BYK[it.k], iso = DAYS[it.d].d; return "«" + o.t + "» " + dayLabel(iso, true) + " (" + famLabel(it.f) + ")"; }
+function itemText(it){ const o = OF(it), iso = DAYS[it.d].d; return "«" + o.t + "» " + dayLabel(iso, true) + " " + fmtTime(itStart(it)) + " (" + famLabel(it.f) + ")"; }
 
 /* ---------- catalog ---------- */
 const CATS = ["all", ...CAT_ORDER.filter(c => OPT.some(o => o.cat === c))];
@@ -570,7 +616,7 @@ function card(o){
     ${o.ua ? `<div class="ua"><label for="ua-${o.k}">${esc(o.ua.label)}:</label> $<input id="ua-${o.k}" type="number" inputmode="numeric" min="0" step="10" data-ua="${o.k}" value="${state.ua[o.k] || 0}"> <span class="bands uahint">${uaHint(o)}</span></div>` : ""}
     ${o.note ? `<div class="note">${esc(o.note)}</div>` : ""}
     <div class="tags">${tags.join("")}</div>
-    ${mine.length ? `<div class="added">${mine.map(it => { const iso = DAYS[it.d].d, op = optOf(o, iso, it.s); return `<div class="row"><span>✔ <b>${dayLabel(iso, true)}</b> · ${esc(op[0])} · <span class="fb ${it.f}">${esc(famLabel(it.f))}</span></span><button class="linkbtn" data-rm="${it.id}">Quitar</button></div>`; }).join("")}</div>` : ""}
+    ${mine.length ? `<div class="added">${mine.map(it => { const iso = DAYS[it.d].d, op = optOf(o, iso, it.s); return `<div class="row"><span>✔ <b>${dayLabel(iso, true)}</b> · ${it.t || it.du ? esc(fmtTime(itStart(it)) + "–" + fmtTime(itEnd(it)) + " (hora ajustada)") : esc(op[0])} · <span class="fb ${it.f}">${esc(famLabel(it.f))}</span></span><button class="linkbtn" data-rm="${it.id}">Quitar</button></div>`; }).join("")}</div>` : ""}
     <button class="addbtn" data-open="${o.k}">${open ? "Cerrar" : mine.length ? "+ Agregar otra fecha" : "Agregar"}</button>
     ${open ? panelHtml(o) : ""}
   </div></div>`;
@@ -588,7 +634,10 @@ function renderCards(){
   if (!list.length) out.push(`<p class="empty" style="padding:14px">Sin actividades con estos filtros.</p>`);
   document.getElementById("cards").innerHTML = `<div class="list">${out.join("")}</div>`;
 }
-function rerenderCard(k){ const el = document.getElementById("c-" + k); if (el) el.outerHTML = card(BYK[k]); }
+function rerenderCard(k){
+  if (k === CUSTOM) { renderCustomList(); return; }
+  const el = document.getElementById("c-" + k); if (el && BYK[k]) el.outerHTML = card(BYK[k]);
+}
 document.getElementById("cards").addEventListener("click", e => {
   const t = e.target;
   const ob = t.closest("[data-open]");
@@ -629,31 +678,34 @@ function removeItem(id){
   const idx = state.items.findIndex(x => x.id === id); if (idx < 0) return;
   const it = state.items[idx];
   state.items = state.items.filter(x => x.id !== id); save(); syncUrl();
-  toast("Cancelado: " + BYK[it.k].t);
-  if (!document.getElementById("catalogo").hidden) renderCards(); else renderIt();
+  toast("Cancelado: " + OF(it).t);
+  if (ui.edit === id) { ui.edit = null; ui.editVals = null; }
+  if (!document.getElementById("catalogo").hidden) { renderCards(); renderCustomList(); } else renderIt();
   renderBar();
   mutate({ op: "del", id }, () => { if (!state.items.some(x => x.id === id)) state.items.splice(Math.min(idx, state.items.length), 0, it); });
 }
 
 /* ---------- itinerary ---------- */
-function clashes(){ // por si dos personas agregan al mismo tiempo algo que choca
-  const seen = {}, bad = new Set();
-  state.items.forEach(it => {
-    const o = BYK[it.k], iso = DAYS[it.d].d, sl = slotsOf(toMin(optOf(o, iso, it.s)[1]), o.dur);
-    spanDays(o, iso).forEach(dd => famsOf(it.f).forEach(fm => sl.forEach(x => {
-      const key = fm + dd + x; if (seen[key] && seen[key] !== it.id) { bad.add(seen[key]); bad.add(it.id); } else seen[key] = it.id;
-    })));
-  });
+function clashes(){ // actividades de la misma familia que se enciman en hora (p. ej. al ajustar horarios o si dos personas agregan a la vez)
+  const bad = new Set(), occ = occupancy();
+  ["M", "C"].forEach(fm => Object.values(occ[fm]).forEach(L => {
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const a = L[i], b = L[j]; if (a.it.id !== b.it.id && a.s < b.e && b.s < a.e) { bad.add(a.it.id); bad.add(b.it.id); }
+    }
+  }));
   return bad;
 }
 function byDay(view){
   const by = DAYS.map(() => []);
-  itemsFor(view).forEach(it => { const o = BYK[it.k], iso = DAYS[it.d].d;
-    spanDays(o, iso).forEach((dd, n) => { if (DI[dd] != null) by[DI[dd]].push({ it, o, cont: n > 0, op: optOf(o, iso, it.s) }); }); });
-  by.forEach(arr => arr.sort((a, b) => toMin(a.op[1]) - toMin(b.op[1])));
+  itemsFor(view).forEach(it => { const o = OF(it), iso = DAYS[it.d].d, s = itStart(it), e = itEnd(it);
+    const op = it.k === CUSTOM ? [fmtTime(s), it.t] : optOf(o, iso, it.s);
+    spanDays(o, iso).forEach((dd, n) => { if (DI[dd] != null) by[DI[dd]].push({ it, o, cont: n > 0, op, s, e }); }); });
+  by.forEach(arr => arr.sort((a, b) => a.s - b.s));
   return by;
 }
 function renderIt(){
+  if (ui.edit) { const te = document.querySelector("[data-tedit]"); if (te && te.dataset.tedit === ui.edit) ui.editVals = { id: ui.edit, t: te.querySelector("[data-et]").value, du: te.querySelector("[data-ed]").value }; }
+  if (ui.edit && !state.items.some(x => x.id === ui.edit)) { ui.edit = null; ui.editVals = null; }
   const view = ui.view, t = totals(view), by = byDay(view);
   const h = [];
   const mh = mergeHtml();
@@ -670,6 +722,7 @@ function renderIt(){
     <div class="row" style="margin-top:6px"><span>CAD, sin comida ni gasolina · “+” = falta algún precio</span></div>
     <div class="actions">
       <button class="btn primary" data-act="share">Compartir link</button>
+      <button class="btn" data-act="custom">➕ Otra actividad</button>
       <button class="btn" data-act="wa">Copiar texto (WhatsApp)</button>
       <button class="btn" data-act="ics">Agregar a calendario</button>
       <button class="btn" data-act="print">Imprimir / PDF</button>
@@ -684,14 +737,20 @@ function renderIt(){
     if (d.note) h.push(`<div class="daynote">${esc(d.note)}</div>`);
     if (!arr.length) { h.push(`<p class="free">Libre</p></div>`); return; }
     arr.forEach(e => {
-      const o = e.o, s = toMin(e.op[1]), end = s + Math.round((o.dur || 2) * 60), leave = s - o.drive - 10;
-      const c = costItem(e.it);
-      const price = e.cont ? "incluido en el paquete" : Object.entries(c).filter(([fm]) => fams.includes(fm)).map(([fm, v]) => FAM[fm].name + " " + fmtCost(v)).join(" · ");
-      h.push(`<div class="it f${e.it.f}"><div class="h"><div class="t"><span class="fb ${e.it.f}">${esc(e.it.f === "A" ? "Ambas" : FAM[e.it.f].name)}</span>${esc(o.t)}${e.cont ? " <small style='color:var(--muted);font-weight:500'>(continúa)</small>" : ""}</div><div class="when">${fmtTime(s)}–${fmtTime(end)}</div></div>
-        <div class="m">${esc(o.venue)} · salir de Deep Cove ≈${fmtTime(leave)} (🚗 ${o.drive} min) · <a href="${route(o)}" target="_blank" rel="noopener">Ruta</a></div>
-        ${clash.has(e.it.id) ? `<div class="m"><span class="tag clash">⚠ Choca de horario con otra actividad de la misma familia: cancelen una</span></div>` : ""}
+      const o = e.o, it = e.it, s = e.s, end = e.e;
+      const c = costItem(it);
+      const price = e.cont ? "incluido en el paquete" : o.noCost ? "sin costo anotado" : Object.entries(c).filter(([fm]) => fams.includes(fm)).map(([fm, v]) => FAM[fm].name + " " + fmtCost(v)).join(" · ");
+      const where = o.custom
+        ? (o.venue ? esc(o.venue) + ` · <a href="${route(o)}" target="_blank" rel="noopener">Ruta</a>` : "Actividad agregada por ustedes")
+        : `${esc(o.venue)} · salir de Deep Cove ≈${fmtTime(s - o.drive - 10)} (🚗 ${o.drive} min) · <a href="${route(o)}" target="_blank" rel="noopener">Ruta</a>`;
+      const adj = !o.custom && (it.t || it.du) ? ` <span class="tag adj">hora ajustada</span>` : "";
+      const work = famsOf(it.f).includes("C") && CH_EVENING.has(d.d) && s < CH_EVENING_FROM;
+      h.push(`<div class="it f${it.f}"><div class="h"><div class="t"><span class="fb ${it.f}">${esc(it.f === "A" ? "Ambas" : FAM[it.f].name)}</span>${esc(o.t)}${e.cont ? " <small style='color:var(--muted);font-weight:500'>(continúa)</small>" : ""}</div><div class="when">${fmtTime(s)}–${fmtTime(end)}</div></div>
+        <div class="m">${where}${adj}</div>
+        ${clash.has(it.id) ? `<div class="m"><span class="tag clash">⚠ Choca de horario con otra actividad de la misma familia: cambien la hora o cancelen una</span></div>` : ""}
+        ${work ? `<div class="m"><span class="tag warn">⚠ Ese día los Chinchilla están libres desde las 3:30 pm</span></div>` : ""}
         <div class="m">${esc(price)}${o.book && o.book !== "No" && !e.cont ? " · Reserva " + esc(o.book.toLowerCase()) : ""}${o.status !== "ok" ? " · <b style='color:var(--amber)'>por confirmar</b>" : ""}${o.src ? ` · <a href="${esc(o.src)}" target="_blank" rel="noopener">Fuente</a>` : ""}</div>
-        ${e.cont ? "" : `<button class="linkbtn" data-rm="${e.it.id}">Cancelar</button>`}</div>`);
+        ${e.cont ? "" : ui.edit === it.id ? editHtml(it) : `<div class="acts"><button class="linkbtn" data-edit="${it.id}">Cambiar hora</button><button class="linkbtn" data-rm="${it.id}">Cancelar</button></div>`}</div>`);
     });
     h.push(`</div>`);
   });
@@ -700,13 +759,129 @@ function renderIt(){
 document.getElementById("itinerario").addEventListener("click", e => {
   const v = e.target.closest("[data-view]"); if (v) { ui.view = v.dataset.view; syncUrl(); renderIt(); renderBar(); return; }
   const rm = e.target.closest("[data-rm]"); if (rm) { removeItem(rm.dataset.rm); return; }
+  const ed = e.target.closest("[data-edit]");
+  if (ed) { ui.edit = ed.dataset.edit; ui.editVals = null; renderIt(); const box = document.querySelector("[data-tedit]"); if (box) box.scrollIntoView({ block: "nearest" }); return; }
+  const es = e.target.closest("[data-esave]");
+  if (es) { const box = es.closest("[data-tedit]"); saveTime(es.dataset.esave, box.querySelector("[data-et]").value, +box.querySelector("[data-ed]").value); return; }
+  if (e.target.closest("[data-ecancel]")) { ui.edit = null; ui.editVals = null; renderIt(); return; }
+  const er = e.target.closest("[data-ereset]"); if (er) { saveTime(er.dataset.ereset, null, null); return; }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act;
   if (a === "share") doShare();
+  if (a === "custom") { ui.copen = true; show("ca"); renderCustom(); return; }
   if (a === "wa") copyText(waText(), "Texto copiado: pégalo en WhatsApp");
   if (a === "ics") downloadIcs();
   if (a === "print") window.print();
 });
+
+
+/* ---------- actividades propias (no están en la lista) ---------- */
+function editFocused(){ const a = document.activeElement; return !!(ui.edit && a && a.closest && a.closest("[data-tedit]")); }
+function todayIdx(){ const n = new Date(), iso = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); return DI[iso] != null ? DI[iso] : 0; }
+function customItems(){ return state.items.filter(it => it.k === CUSTOM).sort((a, b) => a.d - b.d || itStart(a) - itStart(b)); }
+function customListHtml(){
+  const L = customItems();
+  if (!L.length) return "";
+  return `<div class="added">${L.map(it => `<div class="row"><span>✔ <b>${dayLabel(DAYS[it.d].d, true)}</b> · ${esc(fmtTime(itStart(it)))} · ${esc(it.n)} · <span class="fb ${it.f}">${esc(famLabel(it.f))}</span></span><button class="linkbtn" data-rm="${it.id}">Quitar</button></div>`).join("")}</div>`;
+}
+function customFormHtml(){
+  const d0 = todayIdx();
+  return `<div class="cform" id="cform">
+    <label>Nombre de la actividad *<input id="cf-n" maxlength="80" autocomplete="off" placeholder="Ej. Cena en Deep Cove, visita a amigos"></label>
+    <div class="two"><label>Día<select id="cf-d">${DAYS.map((d, i) => `<option value="${i}"${i === d0 ? " selected" : ""}>${dayLabel(d.d, true)}</option>`).join("")}</select></label>
+      <label>Hora de inicio<input id="cf-t" type="time" step="300" value="10:00"></label></div>
+    <div class="two"><label>Duración<select id="cf-du">${durOptions(2)}</select></label>
+      <label>Costo por familia (CAD)<input id="cf-c" type="number" inputmode="numeric" min="0" step="1" placeholder="opcional"></label></div>
+    <div><div class="lbl">¿Quién va?</div><div class="seg" id="cf-f">${["M","C","A"].map(x => `<button type="button" data-cfam="${x}" aria-pressed="${ui.cfam === x}">${x === "A" ? "Ambas" : esc(FAM[x].name)}</button>`).join("")}</div></div>
+    <label>Lugar o dirección (opcional)<input id="cf-l" maxlength="120" autocomplete="off" placeholder="Para el botón Ruta en el itinerario"></label>
+    <div id="cf-warn"></div>
+    <button class="btn primary" type="button" data-csave>Guardar actividad</button>
+  </div>`;
+}
+function renderCustom(){
+  const el = document.getElementById("custom"); if (!el) return;
+  el.innerHTML = `<div class="card custom${ui.copen ? " open" : ""}" id="c-x"><div class="body">
+    <div class="title">➕ ¿Algo que no está en la lista?</div>
+    <div class="meta">Agrega cualquier plan con su día y hora (una cena, una visita, otra salida). Se comparte en vivo con todos y aparece en el itinerario.</div>
+    <div id="clist">${customListHtml()}</div>
+    <button class="addbtn" type="button" data-copen>${ui.copen ? "Cerrar" : "Agregar otra actividad"}</button>
+    ${ui.copen ? customFormHtml() : ""}
+  </div></div>`;
+  if (ui.copen) customWarnUi();
+}
+function renderCustomList(){ const el = document.getElementById("clist"); if (el) el.innerHTML = customListHtml(); else renderCustom(); if (ui.copen) customWarnUi(); }
+function customWarn(x){
+  const r = check(customOpt(x), DAYS[x.d].d, 0, x.f, occupancy(), toMin(x.t), x.du, x.id);
+  if (r.conf.length) return "choca o quedan menos de 30 min para el traslado con " + r.conf.map(itemText).join(", ");
+  if (r.work) return "ese día los Chinchilla están libres desde las 3:30 pm";
+  return "";
+}
+function customWarnUi(){
+  const w = document.getElementById("cf-warn"); if (!w) return;
+  const t = document.getElementById("cf-t").value;
+  const x = { id: "", k: CUSTOM, d: +document.getElementById("cf-d").value, s: 0, f: ui.cfam, t, du: +document.getElementById("cf-du").value || 2, n: "-" };
+  const msg = HHMM.test(t) ? customWarn(x) : "";
+  w.innerHTML = msg ? `<div class="busy"><span class="tag warn">⚠ Ojo: ${esc(msg)}. Se puede guardar igual.</span></div>` : "";
+}
+function saveCustom(){
+  const g = id => document.getElementById(id);
+  const n = g("cf-n").value.trim(), d = +g("cf-d").value, t = g("cf-t").value, du = +g("cf-du").value || 2, l = g("cf-l").value.trim(), cs = g("cf-c").value.trim();
+  if (!n) { toast("Escribe el nombre de la actividad"); g("cf-n").focus(); return; }
+  if (!HHMM.test(t)) { toast("Escribe la hora de inicio"); g("cf-t").focus(); return; }
+  let c = null;
+  if (cs !== "") { c = Math.round(+cs); if (!(c >= 0 && c <= 100000)) { toast("Revisa el costo"); g("cf-c").focus(); return; } }
+  const nit = { id: uid(), k: CUSTOM, d, s: 0, f: ui.cfam, t, du, n: n.slice(0, 80) };
+  if (l) nit.l = l.slice(0, 120);
+  if (c != null) nit.c = c;
+  if (!validItem(nit)) { toast("Revisa los datos"); return; }
+  const w = customWarn(nit);
+  state.items.push(nit); save(); syncUrl();
+  ui.copen = false; renderCustom(); renderBar();
+  toast("Agregada: " + nit.n + " · " + dayLabel(DAYS[d].d, true) + " " + fmtTime(toMin(t)) + (w ? ". Ojo: " + w : ""));
+  mutate({ op: "add", items: [nit] }, () => { state.items = state.items.filter(x => x.id !== nit.id); });
+}
+document.getElementById("custom").addEventListener("click", e => {
+  const t = e.target;
+  if (t.closest("[data-copen]")) { ui.copen = !ui.copen; renderCustom(); if (ui.copen) { const f = document.getElementById("cf-n"); if (f) f.focus({ preventScroll: true }); } return; }
+  const fb = t.closest("[data-cfam]");
+  if (fb) { ui.cfam = fb.dataset.cfam; fb.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === fb)); customWarnUi(); return; }
+  if (t.closest("[data-csave]")) { saveCustom(); return; }
+  const rm = t.closest("[data-rm]"); if (rm) { removeItem(rm.dataset.rm); return; }
+});
+document.getElementById("custom").addEventListener("change", e => { if (e.target.closest("#cform")) customWarnUi(); });
+document.getElementById("custom").addEventListener("input", e => { if (e.target.id === "cf-t") customWarnUi(); });
+
+/* ---------- cambiar la hora de una actividad del itinerario ---------- */
+function editHtml(it){
+  const o = OF(it), sug = sugStart(it);
+  const v = ui.editVals && ui.editVals.id === it.id ? ui.editVals : null;
+  const t = v ? v.t : (it.t || hhmm(sug)), du = v ? (+v.du || itDur(it)) : itDur(it);
+  return `<div class="tedit" data-tedit="${it.id}">
+    <div class="two"><label>Hora de inicio<input type="time" step="300" data-et value="${esc(t)}"></label><label>Duración<select data-ed>${durOptions(du)}</select></label></div>
+    ${o.custom ? "" : `<div class="m">Sugerida: ${fmtTime(sug)}, ${esc(durLabel(o.dur || 2))}${o.time ? " · Horario publicado: " + esc(o.time) : ""}</div>`}
+    <div class="btns"><button class="btn primary" type="button" data-esave="${it.id}">Guardar</button><button class="btn" type="button" data-ecancel>Cancelar</button>${!o.custom && (it.t || it.du) ? `<button class="linkbtn" type="button" data-ereset="${it.id}">Volver a la hora sugerida</button>` : ""}</div>
+  </div>`;
+}
+function saveTime(id, t, du){
+  const it = state.items.find(x => x.id === id);
+  if (!it) { ui.edit = null; ui.editVals = null; renderIt(); return; }
+  const o = OF(it), custom = it.k === CUSTOM;
+  if (t != null && !HHMM.test(t)) { toast("Escribe una hora válida"); return; }
+  if (custom && t == null) return;
+  let nt = t || null, nd = du > 0 ? Math.round(du * 10) / 10 : null;
+  if (!custom) { if (nt && toMin(nt) === sugStart(it)) nt = null; if (nd != null && nd === (o.dur || 2)) nd = null; }
+  const prev = { t: it.t || null, du: it.du || null };
+  const apply = (x, tt, dd) => { if (tt) x.t = tt; else delete x.t; if (dd) x.du = dd; else delete x.du; };
+  ui.edit = null; ui.editVals = null;
+  if (prev.t === nt && prev.du === nd) { renderIt(); return; }
+  apply(it, nt, nd); save();
+  const r = check(o, DAYS[it.d].d, it.s, it.f, occupancy(), itStart(it), itDur(it), it.id);
+  renderIt(); renderBar();
+  toast(r.conf.length ? "Hora guardada. Ojo: choca o queda muy pegada a " + itemText(r.conf[0])
+    : r.work ? "Hora guardada. Ojo: ese día los Chinchilla están libres desde las 3:30 pm"
+    : nt || nd || custom ? "Hora guardada: " + fmtTime(itStart(it)) + "–" + fmtTime(itEnd(it)) : "Regresó a la hora sugerida");
+  mutate({ op: "upd", id, t: nt, du: nd }, () => { const x = state.items.find(y => y.id === id); if (x) apply(x, prev.t, prev.du); });
+}
 
 /* ---------- share / export ---------- */
 function waText(){
@@ -715,7 +890,7 @@ function waText(){
   by.forEach((arr, i) => {
     if (!arr.length) return;
     L.push("*" + dayLabel(DAYS[i].d, true) + "*");
-    arr.forEach(e => L.push("• " + fmtTime(toMin(e.op[1])) + " " + e.o.t + (e.cont ? " (continúa)" : "") + " — " + famLabel(e.it.f) + " (🚗 " + e.o.drive + " min)"));
+    arr.forEach(e => L.push("• " + fmtTime(e.s) + " " + e.o.t + (e.cont ? " (continúa)" : "") + " — " + famLabel(e.it.f) + (e.o.drive != null ? " (🚗 " + e.o.drive + " min)" : e.o.venue ? " (" + e.o.venue + ")" : "")));
     L.push("");
   });
   (view === "A" ? ["M", "C"] : [view]).forEach(fm => L.push("Presupuesto " + FAM[fm].name + ": ≈ " + money(t.t[fm].sum) + (t.t[fm].unk ? "+" : "") + " CAD"));
@@ -746,11 +921,11 @@ function downloadIcs(){
     "BEGIN:VTIMEZONE","TZID:America/Vancouver","BEGIN:STANDARD","DTSTART:20261101T020000","TZOFFSETFROM:-0700","TZOFFSETTO:-0800","TZNAME:PST","END:STANDARD","END:VTIMEZONE"];
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
   by.forEach((arr, i) => arr.forEach(e => {
-    const d = DAYS[i].d, s = toMin(e.op[1]), en = Math.min(s + Math.round((e.o.dur || 2) * 60), 1439);
+    const d = DAYS[i].d, s = e.s, en = Math.min(e.e, 1439);
     L.push("BEGIN:VEVENT", "UID:" + e.it.id + "-" + d + "-" + e.o.k + "@itinerario-nv", "DTSTAMP:" + stamp,
       "DTSTART;TZID=America/Vancouver:" + icsDate(d, s), "DTEND;TZID=America/Vancouver:" + icsDate(d, en),
       "SUMMARY:" + icsEsc(e.o.t + " [" + famLabel(e.it.f) + "]"), "LOCATION:" + icsEsc(e.o.addr || e.o.venue),
-      "DESCRIPTION:" + icsEsc(e.op[0] + " · Salir de Deep Cove ≈" + fmtTime(s - e.o.drive - 10) + (e.o.src ? " · " + e.o.src : "")),
+      "DESCRIPTION:" + icsEsc((e.o.custom ? "Actividad agregada por la familia" : e.op[0]) + (e.o.drive != null ? " · Salir de Deep Cove ≈" + fmtTime(s - e.o.drive - 10) : "") + (e.o.src ? " · " + e.o.src : "")),
       "END:VEVENT");
   }));
   L.push("END:VCALENDAR");
@@ -772,7 +947,7 @@ function show(which){
   document.getElementById("tab-ca").setAttribute("aria-selected", ca);
   document.getElementById("tab-it").setAttribute("aria-selected", !ca);
   document.getElementById("bar-it").textContent = ca ? "Itinerario" : "Actividades";
-  if (ca) renderCards(); else renderIt();
+  if (ca) { renderCards(); renderCustomList(); } else renderIt();
   window.scrollTo({ top: 0 });
 }
 document.getElementById("tab-ca").onclick = () => show("ca");
@@ -789,7 +964,7 @@ function renderFoot(){
 }
 
 load();
-renderHead(); renderFilters(); renderMerge(); renderCards(); renderBar(); renderFoot(); renderSync();
+renderHead(); renderFilters(); renderMerge(); renderCustom(); renderCards(); renderBar(); renderFoot(); renderSync();
 if (shared) show("it");
 if (mode === "live") {
   refresh();

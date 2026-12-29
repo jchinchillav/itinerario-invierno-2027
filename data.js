@@ -285,6 +285,26 @@
         src: "https://www.gatewaytheatre.com/events/42nd-street/",
         note: "Musical clásico de Broadway con mucho tap." },
 
+      /* ---------------- COMPRAS (horarios oficiales revisados el 29 dic 2026) ---------------- */
+      { k: "out", rank: 1, t: "McArthurGlen Designer Outlet (junto al aeropuerto)", cat: "Compras",
+        days: ALL, time: "29–30 dic 9 am–9 pm · 31 dic 10 am–6 pm · 1 ene sin horario de feriado publicado · desde 2 ene 10 am–8 pm",
+        opts: Object.fromEntries(ALL.map(d => [d, d === "2026-12-31" ? [["Mañana · 10 am", "10:00"], ["Tarde · 1 pm", "13:00"]]
+          : [["Mañana · 10 am", "10:00"], ["Tarde · 1 pm", "13:00"], ["Tarde · 4 pm", "16:00"]]])),
+        start: "10:00", dur: 3,
+        venue: "McArthurGlen Designer Outlet", addr: "1000-7899 Templeton Station Rd, Richmond, BC V7B 0B7", drive: 40,
+        bands: FREE, priceNote: "entrada libre: el gasto es lo que compren", parkNote: "estacionamiento gratis en el lote principal (en la calle es de pago)",
+        ok7: true, book: "No", status: "ok", src: "https://www.mcarthurglen.com/en/outlets/ca/designer-outlet-vancouver/plan-your-visit/",
+        note: "Outlet al aire libre estilo villa, con marcas de diseño y deportivas con descuento. Está junto al aeropuerto: sirve el día que alguien llega o se va. Pasillos al aire libre: lleven paraguas. El 1 ene no publicaron horario: confirmar al (604) 231-5525." },
+      { k: "pry", rank: 2, t: "Park Royal (centro comercial en West Vancouver)", cat: "Compras",
+        days: ALL, time: "29–30 dic 10 am–7 pm · 31 dic y 1 ene 10 am–5 pm · desde 2 ene: lun–mié 10–7, jue–vie 10–9, sáb 10–8, dom 10–6",
+        opts: Object.fromEntries(ALL.map(d => [d, ["2026-12-31", "2027-01-01", "2027-01-03", "2027-01-10"].includes(d) ? [["Mañana · 10 am", "10:00"], ["Tarde · 1 pm", "13:00"]]
+          : [["Mañana · 10 am", "10:00"], ["Tarde · 1 pm", "13:00"], ["Tarde · 4 pm", "16:00"]]])),
+        start: "10:00", dur: 2.5,
+        venue: "Park Royal", addr: "2002 Park Royal South, West Vancouver, BC V7T 2W4", drive: 25,
+        bands: FREE, priceNote: "entrada libre: el gasto es lo que compren",
+        ok7: true, book: "No", status: "ok", src: "https://parkroyal.ca/holiday-hours/",
+        note: "El centro comercial grande del North Shore, a unos 25 min. Varias tiendas anuncian rebajas de Boxing Week hasta principios de enero. Algunas tiendas abren o cierran a otra hora que el centro." },
+
       /* ---------------- MUSEOS Y EXPERIENCIAS ---------------- */
       { k: "sw", rank: 1, t: "Science World: “Game Changers” (videojuegos) + The Robot Zoo", cat: "Museos",
         days: ALL, time: "10 am–5 pm (1 ene por confirmar)", start: "10:30", dur: 3,
@@ -371,7 +391,7 @@
       notes: [
         "Costos en CAD, calculados con las tarifas oficiales publicadas. La mayoría lleva además impuestos (GST 5% y, según el caso, PST 7%) y cargos de la ticketera. “+” significa que falta algún precio o que es un precio “desde”.",
         "Familias: Martínez = 2 adultos + 14, 12 y 7 años; Chinchilla = 2 adultos + 14 y 13 años. Cada actividad se asigna a Martínez, Chinchilla o Ambas, y el presupuesto se separa por familia. En las actividades “Solo adultos” solo se cuentan los papás; en clases y campamentos, solo los niños.",
-        "Bloqueo: cada día tiene 3 franjas (mañana hasta 12 pm, tarde 12–5 pm, noche desde 5 pm). Si una familia ya tiene algo en una franja, ese horario deja de aparecer para esa familia. Del 4 al 8 ene los Chinchilla solo están libres desde las 3:30 pm; en Capilano, patinaje, Hive y FlyOver esos días aparece la opción de las 4 pm.",
+        "Bloqueo: si una familia ya tiene algo a esa hora (de inicio a fin, más 30 min para trasladarse), ese horario deja de aparecer para esa familia. En el itinerario, “Cambiar hora” ajusta la hora y la duración de cualquier actividad; si algo se encima, aparece un aviso. Con “➕ ¿Algo que no está en la lista?” pueden agregar cualquier plan propio. Del 4 al 8 ene los Chinchilla solo están libres desde las 3:30 pm; en Capilano, patinaje, Hive y FlyOver esos días aparece la opción de las 4 pm.",
         "🚗 = minutos aproximados desde Deep Cove sin tráfico. La “hora de salida” deja 10 min para estacionar. El botón “Ruta” abre Google Maps con el tráfico real.",
         "Nieve: Mt Seymour planea abrir el 11 dic 2026, pero todo lo de nieve depende de las condiciones. Del 1 oct al 31 mar son obligatorias las llantas de invierno (M+S o copo de nieve) para subir a Seymour: pídanlas en la renta del coche.",
         "Seymour en festivos y fines de semana: al comprar, elegir “Arriving by car”; si no, no los dejan estacionarse. Para las clases de un día en festivo se sube en el shuttle gratis desde Parkgate.",
